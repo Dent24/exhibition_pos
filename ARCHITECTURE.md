@@ -41,7 +41,9 @@ exhibition_pos/
 ├── pages/                  # 檔案式路由（見第 4 節）
 │   ├── index.vue           # 首頁／儀表板入口
 │   ├── login.vue           # 登入（layout: clear）
-│   ├── register.vue        # 註冊（layout: clear）
+│   ├── register.vue        # 註冊（layout: clear）＋顯示復原碼
+│   ├── forgot-password.vue # 以信箱＋復原碼重設密碼（layout: clear）
+│   ├── profile.vue         # 會員資料：暱稱／身分、產生復原碼
 │   ├── booth-settings.vue       # 攤主：設定參展攤位
 │   ├── booth-products.vue       # 攤主：設定攤位商品
 │   ├── sales-report.vue         # 攤主：攤位銷售紀錄（含補開單／退貨）
@@ -59,7 +61,8 @@ exhibition_pos/
 │   ├── useDb.ts            # 具型別的 Supabase client：useSupabaseClient<Database>()
 │   └── useUi.ts            # 全域 Snackbar 通知 + Confirm 對話框（單例狀態）
 ├── components/
-│   └── AppUi.vue           # 全域 UI 回饋元件（掛載於 layouts，渲染 snackbar/confirm）
+│   ├── AppUi.vue           # 全域 UI 回饋元件（掛載於 layouts，渲染 snackbar/confirm）
+│   └── RecoveryCodeCard.vue # 顯示復原碼（複製＋「已保存」確認）
 ├── stores/
 │   └── main.ts             # Pinia store：使用者 profile 與權限
 ├── layouts/
@@ -115,7 +118,9 @@ exhibition_pos/
 | 路由 | 檔案 | 說明 |
 |------|------|------|
 | `/login` | [login.vue](pages/login.vue) | Supabase `signInWithPassword` 登入，成功後 `fetchProfile`。進頁先 `signOut` 清狀態。 |
-| `/register` | [register.vue](pages/register.vue) | `auth.signUp` 後寫入 `Users` 表。 |
+| `/register` | [register.vue](pages/register.vue) | `auth.signUp` 後寫入 `Users` 表，再呼叫 `generate_recovery_code` 顯示復原碼（需關閉 Supabase Confirm email）。 |
+| `/forgot-password` | [forgot-password.vue](pages/forgot-password.vue) | 無寄信服務：以信箱＋復原碼呼叫 `reset_password_with_recovery_code` 重設密碼，成功後換發新復原碼。 |
+| `/profile` | [profile.vue](pages/profile.vue) | （需登入）編輯暱稱／身分；輸入目前密碼後產生或換發復原碼。 |
 | `/order/:id` | [order/[id].vue](pages/order/[id].vue) | 顧客憑 `order_token` + 手機後三碼查詢訂單；預設先以匿名電話 `0900000000` 自動解鎖。透過 RPC `get_order_by_token_and_last_three_phone`。 |
 
 ### 攤主管理區（`is_owner`）
@@ -195,6 +200,7 @@ POS 系統最關鍵的設計是**離線優先（offline-first）的結帳佇列*
 | `Product_Bundles` | `booth_id`、`name`、`is_active` | 組合包 |
 | `Bundle_Items` | `bundle_id`、`product_id` | 組合包內含商品 |
 | `Orders` | `order_number`、`booth_id`、`created_at`、`phone`(後三碼)、`method`、`order_token`(uuid) | 交易訂單 |
+| `User_Recovery_Codes` | `user_id`(auth.users)、`code_hash`(bcrypt)、`failed_attempts`、`locked_until` | 密碼復原碼；RLS 開啟且不開放任何角色直接存取，只能透過 RPC |
 
 ### 使用到的 RPC（資料庫函式）
 
@@ -203,6 +209,9 @@ POS 系統最關鍵的設計是**離線優先（offline-first）的結帳佇列*
 | `pos_checkout_v3` | 結帳：建立訂單 + 寫銷售紀錄 + 扣庫存（交易） | [usePosSystem.ts](composables/usePosSystem.ts)、[sales-report.vue](pages/sales-report.vue)（補開單） |
 | `delete_sale_and_restock` | 退貨：刪除銷售紀錄並還原庫存 | [sales-report.vue](pages/sales-report.vue) |
 | `get_order_by_token_and_last_three_phone` | 顧客憑 token + 手機後三碼查訂單 | [order/[id].vue](pages/order/[id].vue) |
+| `generate_recovery_code` | 登入者以目前密碼確認後產生／換發復原碼（回傳 json） | [register.vue](pages/register.vue)、[profile.vue](pages/profile.vue) |
+| `get_recovery_code_status` | 目前登入者復原碼的建立時間（無則 NULL） | [profile.vue](pages/profile.vue) |
+| `reset_password_with_recovery_code` | 信箱＋復原碼重設密碼；錯 5 次鎖 15 分鐘，成功後撤銷所有 session 並換發新碼（anon 可呼叫，回傳 json） | [forgot-password.vue](pages/forgot-password.vue) |
 
 ---
 
@@ -218,6 +227,7 @@ npm run deploy     # nuxi generate + gh-pages 部署到 GitHub Pages
 ```
 
 - `dist` 為指向 `.output/public` 的 symlink。
+- 完整架設步驟、GitHub Pages 更新流程與資料庫異動流程見 [README.md](README.md)。
 - 因 `ssr: false` + 靜態產出，所有後端邏輯（交易、權限）都依賴 Supabase（RPC + Row Level Security）。
 
 ---
