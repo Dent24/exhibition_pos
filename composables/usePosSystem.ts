@@ -1,23 +1,72 @@
-interface QueuedCheckout {
+export interface QueuedCheckout {
   localId: string
   boothId: number
-  items: { detail_id: number; quantity: number }[]
+  items: { detail_id: number; quantity: number; name?: string }[]
   method: string
   phone: string
   queuedAt: number
 }
 
-// ANONYMOUS_PHONE / QUEUE_STORAGE_KEY 已抽至 utils/constants.ts（Nuxt 自動 import）
+/** 被伺服器拒絕、無法自動重送的結帳 */
+export interface RejectedCheckout extends QueuedCheckout {
+  reason: string
+  rejectedAt: number
+}
+
+/** POS 攤位選項 */
+export interface PosBooth {
+  id: number
+  exhibition_name: string
+}
+
+interface InventoryProduct {
+  id: number
+  name: string
+  total_inventory: number | null
+}
+
+/** 攤位上架項目（單品或組合包），對應 fetchProducts 的查詢結果 */
+export interface PosProduct {
+  id: number
+  event_price: number
+  is_paid: boolean | null
+  bundle_id: number | null
+  product: InventoryProduct | null
+  bundle: { id: number; name: string; items: { product: InventoryProduct | null }[] } | null
+  computed_inventory: number
+  display_name: string
+}
+
+export interface CartItem extends PosProduct {
+  quantity: number
+}
+
+type RawPosProduct = Omit<PosProduct, 'computed_inventory' | 'display_name'>
+
+// 伺服器明確拒絕的錯誤碼（見 supabase/migrations/006）：重送也不會成功，不可卡住佇列
+const PERMANENT_ERROR_CODES = new Set(['PT403', 'PT422'])
+
+const loadFromStorage = <T>(key: string): T[] => {
+  try {
+    const stored = localStorage.getItem(key)
+    const parsed = stored ? JSON.parse(stored) : []
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+// ANONYMOUS_PHONE / QUEUE_STORAGE_KEY / REJECTED_QUEUE_STORAGE_KEY 見 utils/constants.ts（Nuxt 自動 import）
 
 export const usePosSystem = () => {
   const supabase = useDb();
   const userStore = useMainStore();
   const snackbar = useSnackbar();
 
-  const booths = ref<any[]>([]);
+  const booths = ref<PosBooth[]>([]);
   const selectedBooth = ref<number | null>(null);
-  const products = ref<any[]>([]);
-  const cart = ref<any[]>([]);
+  const products = ref<PosProduct[]>([]);
+  const cart = ref<CartItem[]>([]);
   const loading = ref(false);
 
   const checkoutForm = ref({ phone: '' });
@@ -28,22 +77,34 @@ export const usePosSystem = () => {
   const isSyncing = ref(false);
   const pendingCount = computed(() => checkoutQueue.value.length);
 
+  const rejectedCheckouts = ref<RejectedCheckout[]>([]);
+
   const saveQueue = () => {
     localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(checkoutQueue.value));
   };
 
+  const saveRejected = () => {
+    localStorage.setItem(REJECTED_QUEUE_STORAGE_KEY, JSON.stringify(rejectedCheckouts.value));
+  };
+
+  /** 使用者已人工處理（例如到銷售紀錄補登）後，移除被拒絕的結帳 */
+  const dismissRejected = (localId: string) => {
+    rejectedCheckouts.value = rejectedCheckouts.value.filter((r) => r.localId !== localId);
+    saveRejected();
+  };
+
   // 輔助函式：計算組合包內的最少庫存
-  const getInventory = (item: any) => {
+  const getInventory = (item: RawPosProduct): number => {
     if (item.bundle_id) {
       if (!item.bundle?.items?.length) return 0;
-      return Math.min(...item.bundle.items.map((i: any) => i.product?.total_inventory || 0));
+      return Math.min(...item.bundle.items.map((i) => i.product?.total_inventory || 0));
     }
     return item.product?.total_inventory || 0;
   };
 
   // 輔助函式：取得顯示名稱
-  const getDisplayName = (item: any) => {
-    return item.bundle_id ? item.bundle.name : item.product?.name;
+  const getDisplayName = (item: RawPosProduct): string => {
+    return (item.bundle_id ? item.bundle?.name : item.product?.name) ?? '';
   };
 
   const totalAmount = computed(() =>
@@ -81,11 +142,11 @@ export const usePosSystem = () => {
 
       if (error) throw error;
 
-      products.value = (data || []).map((item) => {
-        const inventory = getInventory(item);
-        const name = getDisplayName(item);
-        return { ...item, computed_inventory: inventory, display_name: name };
-      });
+      products.value = ((data || []) as unknown as RawPosProduct[]).map((item) => ({
+        ...item,
+        computed_inventory: getInventory(item),
+        display_name: getDisplayName(item),
+      }));
     } catch (err) {
       console.error('POS 商品載入失敗:', err);
       products.value = [];
@@ -116,7 +177,7 @@ export const usePosSystem = () => {
 
   watch(selectedBooth, fetchProducts);
 
-  const addToCart = (item: any) => {
+  const addToCart = (item: PosProduct) => {
     if (item.is_paid) return snackbar.warning('此項目已結清！');
 
     const currentInventory = item.computed_inventory;
@@ -145,12 +206,24 @@ export const usePosSystem = () => {
     try {
       const { data, error } = await supabase.rpc('pos_checkout_v3', {
         p_booth_id: item.boothId,
-        p_items: item.items,
+        p_items: item.items.map(({ detail_id, quantity }) => ({ detail_id, quantity })),
         p_method: item.method,
         p_phone: item.phone,
       });
 
-      if (error) throw error;
+      if (error) {
+        if (!PERMANENT_ERROR_CODES.has(error.code)) throw error;
+
+        // 伺服器明確拒絕：移出佇列保留起來，讓後面的交易可以繼續上傳
+        checkoutQueue.value.shift();
+        saveQueue();
+        rejectedCheckouts.value.push({ ...item, reason: error.message, rejectedAt: Date.now() });
+        saveRejected();
+        isSyncing.value = false;
+        snackbar.error(`有 1 筆交易無法上傳：${error.message}`);
+        if (checkoutQueue.value.length > 0) processQueue();
+        return;
+      }
 
       checkoutQueue.value.shift();
       saveQueue();
@@ -169,7 +242,7 @@ export const usePosSystem = () => {
       // 推送成功後繼續處理下一筆
       if (checkoutQueue.value.length > 0) processQueue();
     } catch {
-      // 推送失敗，等下次 online 事件或輪詢再重試
+      // 推送失敗（網路等暫時性問題），等下次 online 事件或輪詢再重試
       isSyncing.value = false;
     }
   };
@@ -183,7 +256,11 @@ export const usePosSystem = () => {
     const queueItem: QueuedCheckout = {
       localId: crypto.randomUUID(),
       boothId: selectedBooth.value,
-      items: cart.value.map((c) => ({ detail_id: c.id, quantity: c.quantity })),
+      items: cart.value.map((c) => ({
+        detail_id: c.id,
+        quantity: c.quantity,
+        name: c.display_name, // 只供本機顯示（被拒絕時列出品項），送出前會移除
+      })),
       method: paymentMethod,
       phone,
       queuedAt: Date.now(),
@@ -220,13 +297,9 @@ export const usePosSystem = () => {
   onMounted(() => {
     init();
 
-    // 載入上次未完成的佇列
-    try {
-      const stored = localStorage.getItem(QUEUE_STORAGE_KEY);
-      if (stored) checkoutQueue.value = JSON.parse(stored);
-    } catch {
-      checkoutQueue.value = [];
-    }
+    // 載入上次未完成的佇列與被拒絕的交易
+    checkoutQueue.value = loadFromStorage<QueuedCheckout>(QUEUE_STORAGE_KEY);
+    rejectedCheckouts.value = loadFromStorage<RejectedCheckout>(REJECTED_QUEUE_STORAGE_KEY);
 
     // 網路恢復時自動繼續推送
     window.addEventListener('online', processQueue);
@@ -247,5 +320,6 @@ export const usePosSystem = () => {
     booths, selectedBooth, products, cart, totalAmount, lastOrder,
     addToCart, checkout, clearCart, loading, fetchProducts, getInventory, getDisplayName, checkoutForm,
     checkoutQueue, isSyncing, pendingCount,
+    rejectedCheckouts, dismissRejected,
   };
 };

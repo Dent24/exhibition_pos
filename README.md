@@ -52,6 +52,8 @@
 - **斷網也能結帳**：訂單會先存在這台裝置的瀏覽器裡（畫面上方顯示「N 筆交易待同步」），網路恢復後會自動補送；在線時每 10 秒也會自動重試。
 - ⚠️ **還有「待同步」訂單時，不要清除瀏覽器資料、不要用無痕視窗、不要換裝置**，否則這些訂單會遺失。收攤前請確認待同步數量歸零。
 - 斷網期間顯示的庫存是本機估算值，多台裝置同時賣同一商品時可能超賣，連線後以資料庫為準。
+- 如果伺服器拒絕某筆交易（例如換了別的帳號登入、商品已從攤位移除），POS 上方會出現紅色提示列出該筆品項。這筆**沒有寫入資料庫**，請到「攤位銷售紀錄」用「手動新增銷售」補登，再按「已處理」移除提示。
+- 訂單編號格式為「攤位ID-日期時間-訂單ID」（2026-12 之前的舊訂單中間還多一段電話後三碼）。
 - 顧客沒留電話時，系統會用預設電話 `0900000000`，這類訂單只要有連結就能直接查看明細。
 - 顧客可掃結帳後的 QR Code，輸入手機後三碼查看訂單。
 - 退貨請到「攤位銷售紀錄」刪除該筆紀錄，庫存會自動補回；漏登的單也可在同一頁用「手動新增銷售」補登。
@@ -87,6 +89,7 @@
    | 2 | [`supabase/migrations/002_functions.sql`](supabase/migrations/002_functions.sql) | 結帳、退貨、查訂單等函式 |
    | 3 | [`supabase/migrations/003_rls.sql`](supabase/migrations/003_rls.sql) | 資料列權限（RLS） |
    | 4 | [`supabase/migrations/005_account_security.sql`](supabase/migrations/005_account_security.sql) | 復原碼與帳號權限 |
+   | 5 | [`supabase/migrations/006_sales_security.sql`](supabase/migrations/006_sales_security.sql) | 結帳／退貨權限、訂單不公開、移除舊函式 |
 
    > `004` 已併入 `001`，全新架設不需要另外執行。
    > `001`～`003` 只適用於**全新空白資料庫**，不要對已有資料的正式庫執行。
@@ -201,7 +204,8 @@ npm run dev
 
 ## 5. 資料庫異動流程
 
-1. 在 `supabase/migrations/` 新增檔案，編號接續最後一號（目前為 `005`），例如 `006_xxx.sql`。
+1. 在 `supabase/migrations/` 新增檔案，編號接續最後一號（目前為 `006`），例如 `007_xxx.sql`。
+   函式要回報錯誤時，用 `RAISE ... USING ERRCODE = 'PT403'`（權限）／`'PT422'`（資料錯誤）／`'PT404'`（找不到），**不要用一般錯誤碼**：一般錯誤會變成 HTTP 400，觸發前端自動登出。
 2. 寫法要能對**已有資料的正式庫**安全執行，並且最好可以重複執行，例如用 `CREATE OR REPLACE`、`DROP POLICY IF EXISTS`、`IF NOT EXISTS`。
 3. 到 Supabase **SQL Editor** 貼上執行，確認沒有錯誤或警告訊息。
 4. 有新增或修改 RPC 函式時，同步更新 [`types/database.ts`](types/database.ts) 的 `Functions` 區塊（或執行 `npm run db:types`）。

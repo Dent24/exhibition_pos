@@ -97,7 +97,7 @@ useHead({
 });
 
 const mainStore = useMainStore();
-const supabase = useSupabaseClient();
+const supabase = useDb();
 const router = useRouter();
 
 const form = ref<VForm | null>(null);
@@ -147,11 +147,3 @@ onMounted(async () => {
   await supabase.auth.signOut();
 });
 </script>
-
-<style scoped>
-.outer-box {
-  margin: 0 auto;
-  max-width: 480px;
-  width: 100%;
-}
-</style>

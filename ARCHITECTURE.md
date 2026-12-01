@@ -168,7 +168,9 @@ POS 系統最關鍵的設計是**離線優先（offline-first）的結帳佇列*
 ### 佇列推送（`processQueue`）
 - 一次只送佇列第一筆，呼叫 RPC **`pos_checkout_v3`**（參數：`p_booth_id`、`p_items`、`p_method`、`p_phone`）。
 - 成功 → `shift` 出佇列、回填真實 `order_token` / `order_number`（讓畫面顯示 QR Code）、繼續下一筆。
-- 失敗 → 不丟棄，等下次重試。
+- 暫時性失敗（斷網、逾時等）→ 不丟棄，等下次重試。
+- 伺服器明確拒絕（錯誤碼 `PT403` 權限不足／`PT422` 品項錯誤）→ 移出佇列，改存到 `rejectedCheckouts`（`localStorage` key = `pos-checkout-rejected`），由 [PosRejectedAlert.vue](components/PosRejectedAlert.vue) 列出供人工補登，避免一筆壞資料卡住整個佇列。
+- 伺服器不檢查庫存是否足夠（離線時實體商品已售出），只檢查攤主身分、品項屬於該攤位、數量 1～10000。
 - **重試觸發**：`window` 的 `online` 事件 + 每 10 秒輪詢 + mount 時嘗試。
 - 匿名電話預設 `0900000000`。
 
@@ -199,7 +201,7 @@ POS 系統最關鍵的設計是**離線優先（offline-first）的結帳佇列*
 | `Sales_Records` | `detail_id`、`quantity`、`method`、`order_id` | 銷售紀錄 |
 | `Product_Bundles` | `booth_id`、`name`、`is_active` | 組合包 |
 | `Bundle_Items` | `bundle_id`、`product_id` | 組合包內含商品 |
-| `Orders` | `order_number`、`booth_id`、`created_at`、`phone`(後三碼)、`method`、`order_token`(uuid) | 交易訂單 |
+| `Orders` | `order_number`(`攤位ID-日期時間-訂單ID`)、`booth_id`、`created_at`、`phone`、`method`、`order_token`(uuid) | 交易訂單；只有該攤位攤主可讀，顧客透過 RPC 查詢 |
 | `User_Recovery_Codes` | `user_id`(auth.users)、`code_hash`(bcrypt)、`failed_attempts`、`locked_until` | 密碼復原碼；RLS 開啟且不開放任何角色直接存取，只能透過 RPC |
 
 ### 使用到的 RPC（資料庫函式）

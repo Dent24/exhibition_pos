@@ -16,14 +16,10 @@ const router = useRouter();
 
 watch(
   user,
-  (newUser, oldUser) => {
+  (newUser) => {
     if (!newUser && !mainStore.isLoggedIn) {
-      if (
-        router.currentRoute.value.path !== "/login" &&
-        router.currentRoute.value.path !== "/register" &&
-        router.currentRoute.value.path !== "/forgot-password" &&
-        router.currentRoute.value.name !== "order-id"
-      ) {
+      // POS 頁也使用此 layout：登出時導回登入頁（公開頁除外）
+      if (!isPublicPath(router.currentRoute.value.path)) {
         router.push("/login");
       }
     }

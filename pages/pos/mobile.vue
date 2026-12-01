@@ -37,6 +37,7 @@
           flat
           class="mb-2"
         ></v-select>
+        <PosRejectedAlert :items="rejectedCheckouts" @dismiss="dismissRejected" />
 
         <v-row dense>
           <v-col v-for="item in products" :key="item.id" cols="6">
@@ -343,6 +344,8 @@ const {
   lastOrder,
   isSyncing,
   pendingCount,
+  rejectedCheckouts,
+  dismissRejected,
 } = usePosSystem();
 
 const showCart = ref(false);

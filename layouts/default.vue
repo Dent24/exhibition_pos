@@ -103,7 +103,7 @@
 import { useDisplay } from "vuetify";
 
 const mainStore = useMainStore();
-const supabase = useSupabaseClient();
+const supabase = useDb();
 const user = useSupabaseUser();
 const router = useRouter();
 const route = useRoute();
@@ -200,7 +200,7 @@ watch(mobile, (isMobile) => {
 
 watch(
   user,
-  (newUser, oldUser) => {
+  (newUser) => {
     if (!newUser && !mainStore.isLoggedIn) {
       router.push("/login");
     }

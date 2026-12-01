@@ -29,6 +29,8 @@
         >
       </v-alert>
 
+      <PosRejectedAlert :items="rejectedCheckouts" @dismiss="dismissRejected" />
+
       <v-row>
         <v-col v-for="item in products" :key="item.id" cols="4" lg="3">
           <v-card
@@ -267,6 +269,8 @@ const {
   lastOrder,
   isSyncing,
   pendingCount,
+  rejectedCheckouts,
+  dismissRejected,
 } = usePosSystem();
 
 definePageMeta({

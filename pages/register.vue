@@ -269,11 +269,3 @@ onMounted(async () => {
   await supabase.auth.signOut();
 });
 </script>
-
-<style scoped>
-.outer-box {
-  margin: 0 auto;
-  max-width: 480px;
-  width: 100%;
-}
-</style>
