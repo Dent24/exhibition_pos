@@ -28,6 +28,7 @@ export interface Database {
           nickname: string | null;
           is_owner: boolean;
           is_seller: boolean;
+          is_admin: boolean;
         };
         Insert: {
           id?: number;
@@ -404,6 +405,54 @@ export interface Database {
       reset_password_with_recovery_code: {
         Args: { p_email: string; p_recovery_code: string; p_new_password: string };
         Returns: Json;
+      };
+      is_admin: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      admin_list_users: {
+        Args: Record<string, never>;
+        Returns: {
+          id: number;
+          nickname: string | null;
+          email: string | null;
+          is_owner: boolean;
+          is_seller: boolean;
+          is_admin: boolean;
+          is_admin: boolean;
+          created_at: string | null;
+          last_sign_in_at: string | null;
+          recovery_code_at: string | null;
+          locked_until: string | null;
+        }[];
+      };
+      admin_update_user_roles: {
+        Args: {
+          p_user_id: number;
+          p_is_owner: boolean;
+          p_is_seller: boolean;
+          p_is_admin: boolean;
+        };
+        Returns: undefined;
+      };
+      admin_issue_recovery_code: {
+        Args: { p_user_id: number };
+        Returns: string;
+      };
+      admin_save_exhibition: {
+        Args: {
+          p_id: number | null;
+          p_name: string;
+          p_start_date: string;
+          p_end_date: string;
+          p_location: string;
+          p_link: string | null;
+        };
+        Returns: number;
+      };
+      admin_delete_exhibition: {
+        Args: { p_id: number };
+        Returns: undefined;
       };
     };
     Enums: Record<string, never>;

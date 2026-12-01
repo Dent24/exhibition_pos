@@ -51,4 +51,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (isSellerRoute && !profile?.is_seller) {
     return navigateTo("/");
   }
+  // 管理員專屬路由（資料庫端的 RPC 另有權限檢查，這裡只是導向）
+  if (to.path.startsWith("/admin") && !profile?.is_admin) {
+    return navigateTo("/");
+  }
 });

@@ -30,7 +30,7 @@
 - 2026-12 之前註冊的帳號沒有復原碼，請登入後到「會員資料」頁產生一組。
 - 復原碼連續輸錯 5 次會鎖 15 分鐘。
 - 重設密碼後，該帳號在所有裝置上都會被登出。
-- 帳號已經登不進去、又沒有復原碼時，只能由管理員到 Supabase 後台手動重設（見 [常見問題](#6-常見問題)）。
+- 帳號已經登不進去、又沒有復原碼時，請管理員到「使用者管理」頁按「換發復原碼」，再把新的復原碼私下交給本人（見 [常見問題](#6-常見問題)）。
 
 ### 角色
 
@@ -38,11 +38,12 @@
 - **攤主**：設定攤位、上架商品／組合包、POS 結帳、看銷售紀錄與賣家拆賬。
 - **賣家**：建立自己的商品、授權給特定攤主販售、看自己商品的銷售統計。
 - 賣家要先在「設定可售攤主」頁授權，攤主才能把該商品上架到攤位。
+- **管理員**：可管理展覽、調整任何人的角色、幫使用者換發復原碼。管理員身分不能自己勾選，只能由其他管理員設定，第一位管理員要在 SQL Editor 設定（見 2.5）。
 
 ### 展覽與攤位
 
-- **展覽本身（名稱、日期、地點）只能由管理員在 Supabase 後台新增**，前端沒有新增展覽的功能。
-  到 Supabase → Table Editor → `Exhibitions` 新增一列即可。
+- **展覽本身（名稱、日期、地點）由管理員在「系統管理區 → 展覽管理」新增**，攤主無法自行新增展覽。
+- 已經有攤主登記攤位的展覽不能刪除。
 - **展覽開始日當天起，攤位商品就會鎖定，不能再新增、修改或刪除。** 請在開展前一天完成上架與定價。
 - 「通販」攤位不綁展覽，沒有期限，隨時可以編輯。
 
@@ -90,6 +91,7 @@
    | 3 | [`supabase/migrations/003_rls.sql`](supabase/migrations/003_rls.sql) | 資料列權限（RLS） |
    | 4 | [`supabase/migrations/005_account_security.sql`](supabase/migrations/005_account_security.sql) | 復原碼與帳號權限 |
    | 5 | [`supabase/migrations/006_sales_security.sql`](supabase/migrations/006_sales_security.sql) | 結帳／退貨權限、訂單不公開、移除舊函式 |
+   | 6 | [`supabase/migrations/007_admin.sql`](supabase/migrations/007_admin.sql) | 管理員角色與管理功能 |
 
    > `004` 已併入 `001`，全新架設不需要另外執行。
    > `001`～`003` 只適用於**全新空白資料庫**，不要對已有資料的正式庫執行。
@@ -131,9 +133,19 @@ npm run dev
 
 打開 <http://localhost:3000/exhibition_pos/>，註冊一個帳號、保存復原碼、登入，確認能正常進入首頁。
 
-### 2.5 新增第一個展覽
+### 2.5 設定第一位管理員並新增展覽
 
-到 Supabase → Table Editor → `Exhibitions` 新增一列（`name`、`start_date`、`end_date`、`location`），攤主就能在「設定參展攤位」選擇這個展覽。
+1. 用網站註冊你自己的帳號。
+2. 到 Supabase **SQL Editor** 執行（信箱換成你的）：
+
+   ```sql
+   UPDATE "Users" SET is_admin = true
+    WHERE "Uid" = (SELECT id FROM auth.users WHERE email = 'you@example.com');
+   ```
+
+3. 重新登入網站，側邊選單會出現「系統管理區」。到「展覽管理」新增展覽，攤主就能在「設定參展攤位」選擇這個展覽。
+
+之後要新增其他管理員，直接在「使用者管理」頁打開對方的「管理員」開關即可。
 
 ### 2.6 設定 GitHub Pages
 
@@ -204,7 +216,7 @@ npm run dev
 
 ## 5. 資料庫異動流程
 
-1. 在 `supabase/migrations/` 新增檔案，編號接續最後一號（目前為 `006`），例如 `007_xxx.sql`。
+1. 在 `supabase/migrations/` 新增檔案，編號接續最後一號（目前為 `007`），例如 `008_xxx.sql`。
    函式要回報錯誤時，用 `RAISE ... USING ERRCODE = 'PT403'`（權限）／`'PT422'`（資料錯誤）／`'PT404'`（找不到），**不要用一般錯誤碼**：一般錯誤會變成 HTTP 400，觸發前端自動登出。
 2. 寫法要能對**已有資料的正式庫**安全執行，並且最好可以重複執行，例如用 `CREATE OR REPLACE`、`DROP POLICY IF EXISTS`、`IF NOT EXISTS`。
 3. 到 Supabase **SQL Editor** 貼上執行，確認沒有錯誤或警告訊息。
@@ -217,7 +229,10 @@ npm run dev
 ## 6. 常見問題
 
 **Q：使用者忘記密碼又沒有復原碼怎麼辦？**
-管理員到 Supabase → **Authentication → Users**，找到該帳號，在選單中選擇重設密碼或直接設定新密碼。之後請使用者登入，到「會員資料」頁產生復原碼。
+管理員到「系統管理區 → 使用者管理」，找到該帳號按「換發復原碼」，把畫面上的復原碼私下交給本人。對方到登入頁的「忘記密碼？」輸入信箱與這組復原碼，就能設定新密碼。復原碼被鎖定（輸錯太多次）時，換發也會一併解鎖。
+
+**Q：管理員自己忘記密碼又沒有復原碼？**
+請另一位管理員幫你換發。如果只有你一位管理員，到 Supabase → **Authentication → Users** 找到該帳號，直接設定新密碼。
 
 **Q：新註冊時出現「帳號已建立但尚未登入」？**
 Supabase 的 **Confirm email** 沒有關閉，請照 2.2 第 3 步關閉。已經卡住的帳號，到 Authentication → Users 手動確認信箱，請使用者登入後，由管理員到 `Users` 表補上該帳號的資料（`nickname`、`is_owner`、`is_seller`、`Uid`）。
@@ -242,7 +257,7 @@ Supabase 的 **Confirm email** 沒有關閉，請照 2.2 第 3 步關閉。已�
 | `User_Recovery_Codes` | 密碼復原碼（只存雜湊，前端無法直接讀取） |
 | `Products` | 賣家的商品（原價、總庫存） |
 | `Product_Permissions` | 賣家授權哪些攤主可以販售哪些商品 |
-| `Exhibitions` | 展覽（由管理員在後台新增） |
+| `Exhibitions` | 展覽（由管理員在「展覽管理」頁新增） |
 | `Exhibition_Booths` | 攤位（展覽攤位或通販攤位） |
 | `Exhibition_Product_Details` | 攤位上架的商品／組合包與展售價 |
 | `Product_Bundles`、`Bundle_Items` | 組合包與其內含商品 |

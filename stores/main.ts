@@ -7,6 +7,7 @@ interface UserProfile {
   nickname: string
   is_owner: boolean
   is_seller: boolean
+  is_admin?: boolean
 }
 
 export const useMainStore = defineStore('main', {
@@ -39,14 +40,19 @@ export const useMainStore = defineStore('main', {
 
       this.loading = true
       try {
-        const { data, error } = await supabase
-          .from('Users')
-          .select("id, nickname, is_owner, is_seller")
-          .eq("Uid", session.user.id)
-          .single()
+        const [{ data, error }, adminResult] = await Promise.all([
+          supabase
+            .from('Users')
+            .select("id, nickname, is_owner, is_seller")
+            .eq("Uid", session.user.id)
+            .single(),
+          // 用 RPC 而非直接選 is_admin 欄位：007 尚未執行時只會回 404，
+          // 不會因欄位不存在回 400 而觸發自動登出
+          supabase.rpc('is_admin'),
+        ])
 
         if (error) throw error
-        this.profile = data as UserProfile
+        this.profile = { ...data, is_admin: adminResult.data === true } as UserProfile
       } catch (err) {
         console.error('Fetch profile error:', err)
       } finally {
@@ -59,7 +65,8 @@ export const useMainStore = defineStore('main', {
     isLoggedIn: (state) => !!state.profile,
     // 快速判斷權限的 Getter
     canManageBooth: (state) => state.profile?.is_owner || false,
-    canSellProduct: (state) => state.profile?.is_seller || false
+    canSellProduct: (state) => state.profile?.is_seller || false,
+    isAdmin: (state) => state.profile?.is_admin || false
   },
 
   persist: {

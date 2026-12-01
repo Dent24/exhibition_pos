@@ -88,6 +88,23 @@
             @click="router.push(item.route)"
           ></v-list-item>
         </v-list-group>
+        <v-list-group value="Admin" v-if="mainStore.profile?.is_admin">
+          <template v-slot:activator="{ props }">
+            <v-list-item v-bind="props" title="系統管理區"></v-list-item>
+          </template>
+          <v-list-item
+            v-for="(item, i) in adminItems"
+            class="list-item"
+            :active="route.fullPath === item.route"
+            active-color="primary"
+            :key="i"
+            :prepend-icon="item.icon"
+            :title="item.title"
+            :value="item.title"
+            :subtitle="item.subtitle"
+            @click="router.push(item.route)"
+          ></v-list-item>
+        </v-list-group>
       </v-list>
     </v-navigation-drawer>
 
@@ -168,7 +185,22 @@ const saleItems = [
   },
 ];
 
-const open = ref(["Owner", "Seller"]);
+const adminItems = [
+  {
+    title: "展覽管理",
+    subtitle: "新增、修改或刪除展覽",
+    route: "/admin/exhibitions",
+    icon: "mdi-calendar-edit",
+  },
+  {
+    title: "使用者管理",
+    subtitle: "調整角色、協助重設密碼",
+    route: "/admin/users",
+    icon: "mdi-account-group",
+  },
+];
+
+const open = ref(["Owner", "Seller", "Admin"]);
 
 // 1. 取得使用者在 Users 表的詳細權限資訊
 onMounted(async () => {
@@ -186,7 +218,7 @@ watch(
   () => route.fullPath,
   (val) => {
     if (val === "/") {
-      open.value = ["Owner", "Seller"];
+      open.value = ["Owner", "Seller", "Admin"];
     }
     // 手機版切換頁面後自動收合抽屜
     if (mobile.value) drawer.value = false;

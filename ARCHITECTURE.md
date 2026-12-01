@@ -69,7 +69,7 @@ exhibition_pos/
 │   ├── default.vue         # 側邊導覽列（手機改 Hamburger 暫時抽屜，依角色顯示選單）
 │   └── clear.vue           # 無導覽列（登入／註冊／訂單頁）
 ├── middleware/
-│   └── auth.global.ts      # 全域路由守衛：登入導向 + is_owner/is_seller 角色權限
+│   └── auth.global.ts      # 全域路由守衛：登入導向 + is_owner/is_seller/is_admin 角色權限
 ├── utils/                  # 共用工具（Nuxt 自動 import）
 │   ├── format.ts           # formatDate / formatDateTime / formatCurrency
 │   ├── exhibition.ts       # getExhibitionStatus / isExhibitionEnded
@@ -96,18 +96,20 @@ exhibition_pos/
 
 ## 3. 角色與權限模型
 
-使用者（`Users`）有兩個布林旗標，可同時成立：
+使用者（`Users`）有三個布林旗標，可同時成立：
 
 - **攤主 `is_owner`** — 擁有展覽攤位，管理攤位商品、查看銷售紀錄、操作 POS 結帳、賣家拆賬。
 - **賣家 `is_seller`** — 擁有商品，授權給特定攤主販售，查看自己商品的銷售統計。
+- **管理員 `is_admin`** — 管理展覽、調整所有人的角色、換發復原碼。前端不可寫此欄位（`007` 未開放欄位權限），只能透過 `admin_update_user_roles` 或 SQL Editor 設定；`fetchProfile` 以 RPC `is_admin()` 取得，而非直接選欄位（`007` 未執行時只回 404，不會觸發 400 自動登出）。
 
 權限判斷集中於 Pinia store（[stores/main.ts](stores/main.ts)）：
 
 - `isLoggedIn` — 是否已載入 profile
 - `canManageBooth` — `is_owner`
 - `canSellProduct` — `is_seller`
+- `isAdmin` — `is_admin`
 
-[layouts/default.vue](layouts/default.vue) 依角色動態渲染側邊選單（攤主管理區 / 賣家管理區），並在 `user` 為空時導向 `/login`。
+[layouts/default.vue](layouts/default.vue) 依角色動態渲染側邊選單（攤主管理區 / 賣家管理區 / 系統管理區），並在 `user` 為空時導向 `/login`。
 
 ---
 
@@ -140,6 +142,13 @@ exhibition_pos/
 | `/product-settings` | [product-settings.vue](pages/product-settings.vue) | 新增 / 修改個人商品。 |
 | `/seller-permissions` | [seller-permissions.vue](pages/seller-permissions.vue) | 授權特定攤主販售自己的商品（`Product_Permissions`）。 |
 | `/product-sales-report` | [product-sales-report.vue](pages/product-sales-report.vue) | 商品在各展覽的銷售表現。 |
+
+### 系統管理區（`is_admin`）
+
+| 路由 | 檔案 | 說明 |
+|---|---|---|
+| `/admin/exhibitions` | [admin/exhibitions.vue](pages/admin/exhibitions.vue) | 新增 / 修改 / 刪除展覽（`admin_save_exhibition`、`admin_delete_exhibition`；已有攤位的展覽不可刪）。 |
+| `/admin/users` | [admin/users.vue](pages/admin/users.vue) | 使用者列表（`admin_list_users`）、切換角色（`admin_update_user_roles`，不能移除自己的管理員）、換發復原碼（`admin_issue_recovery_code`）。 |
 
 ---
 
@@ -192,7 +201,7 @@ POS 系統最關鍵的設計是**離線優先（offline-first）的結帳佇列*
 
 | 資料表 | 主要欄位 | 說明 |
 |--------|----------|------|
-| `Users` | `Uid`(對應 Auth)、`is_seller`、`is_owner`、`nickname` | 人員 |
+| `Users` | `Uid`(對應 Auth)、`is_seller`、`is_owner`、`is_admin`、`nickname` | 人員 |
 | `Products` | `seller_id`、`name`、`original_price`、`total_inventory` | 商品（屬於賣家） |
 | `Product_Permissions` | `product_id`、`owner_id`、`enable` | 商品授權（賣家授權攤主販售） |
 | `Exhibitions` | `name`、`start_date`、`end_date`、`location` | 展覽 |
@@ -214,6 +223,9 @@ POS 系統最關鍵的設計是**離線優先（offline-first）的結帳佇列*
 | `generate_recovery_code` | 登入者以目前密碼確認後產生／換發復原碼（回傳 json） | [register.vue](pages/register.vue)、[profile.vue](pages/profile.vue) |
 | `get_recovery_code_status` | 目前登入者復原碼的建立時間（無則 NULL） | [profile.vue](pages/profile.vue) |
 | `reset_password_with_recovery_code` | 信箱＋復原碼重設密碼；錯 5 次鎖 15 分鐘，成功後撤銷所有 session 並換發新碼（anon 可呼叫，回傳 json） | [forgot-password.vue](pages/forgot-password.vue) |
+| `is_admin` | 目前登入者是否為管理員 | [stores/main.ts](stores/main.ts) |
+| `admin_list_users` / `admin_update_user_roles` / `admin_issue_recovery_code` | 管理員：使用者列表、調整角色、換發復原碼（非管理員回 PT403） | [admin/users.vue](pages/admin/users.vue) |
+| `admin_save_exhibition` / `admin_delete_exhibition` | 管理員：新增修改、刪除展覽 | [admin/exhibitions.vue](pages/admin/exhibitions.vue) |
 
 ---
 
