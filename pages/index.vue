@@ -4,11 +4,11 @@
       <v-col cols="12" md="8">
         <p class="text-primary font-weight-bold">近期展覽資訊</p>
         <p
-          class="text-display-medium font-weight-black text-grey-darken-4 my-3"
+          class="text-display-medium font-weight-black text-high-emphasis my-3"
         >
           {{ exhibition.name }}
         </p>
-        <p class="text-grey text-title-small">
+        <p class="text-medium-emphasis text-title-small">
           {{ formatDate(exhibition.start_date) }} ~
           {{ formatDate(exhibition.end_date) }}
           {{ exhibition.location ? `| 地點：${exhibition.location}` : "" }}
@@ -17,11 +17,11 @@
 
       <v-col class="d-flex justify-md-end" cols="12" md="4">
         <v-card class="pa-4 d-flex align-center rounded-xl" flat>
-          <v-avatar class="mr-4" color="blue-lighten-4" size="44">
+          <v-avatar class="mr-4" color="primary" variant="tonal" size="44">
             <v-icon color="primary">mdi-calendar</v-icon>
           </v-avatar>
           <div>
-            <div class="font-weight-bold text-grey text-uppercase">
+            <div class="font-weight-bold text-medium-emphasis text-uppercase">
               Today's Date
             </div>
             <div class="font-weight-bold">{{ getFormattedToday() }}</div>
@@ -32,8 +32,8 @@
 
     <template v-if="mainStore.profile?.is_owner">
       <div
-        class="text-title-large font-weight-bold py-2 pl-4 w-100 mb-6 text-grey-darken-4"
-        style="border-left: 4px solid #2196f3"
+        class="text-title-large font-weight-bold py-2 pl-4 w-100 mb-6 text-high-emphasis"
+        style="border-left: 4px solid rgb(var(--v-theme-primary))"
       >
         攤主管理區
       </div>
@@ -41,7 +41,6 @@
         <v-col cols="12" md="6">
           <v-card
             class="pa-8 rounded-xl d-flex flex-column justify-space-between overflow-hidden position-relative h-100"
-            elevation="8"
           >
             <v-icon
               class="position-absolute opacity-10"
@@ -52,7 +51,8 @@
             <div>
               <v-avatar
                 class="rounded-lg mb-6 border-sm"
-                color="blue-lighten-5"
+                color="primary"
+                variant="tonal"
                 size="64"
               >
                 <v-icon color="primary" size="32">mdi-cash-register</v-icon>
@@ -61,7 +61,7 @@
                 現場 POS 結帳系統
               </div>
               <div
-                class="text-grey-lighten-1 text-body-1"
+                class="text-medium-emphasis text-body-1"
                 style="max-width: 320px"
               >
                 即時現場交易處理與庫存連動，為展區提供最高效的收銀服務。
@@ -89,18 +89,19 @@
                 <div class="d-flex justify-space-between">
                   <v-avatar
                     class="rounded-lg"
-                    color="rgba(33, 150, 243, 0.15)"
+                    color="primary"
+                    variant="tonal"
                     size="48"
                   >
                     <v-icon color="primary">mdi-store-cog</v-icon>
                   </v-avatar>
-                  <v-icon color="grey-lighten-1">mdi-open-in-new</v-icon>
+                  <v-icon color="grey">mdi-open-in-new</v-icon>
                 </div>
                 <div>
                   <div class="text-title-medium font-weight-bold my-3">
                     設定參展攤位
                   </div>
-                  <div class="text-grey">管理展場平面位置與攤主進駐資訊。</div>
+                  <div class="text-medium-emphasis">管理展場平面位置與攤主進駐資訊。</div>
                 </div>
               </v-card>
             </v-col>
@@ -111,16 +112,16 @@
                 @click="router.push('/booth-products')"
               >
                 <div class="d-flex justify-space-between">
-                  <v-avatar class="rounded-lg" color="blue-lighten-5" size="48">
+                  <v-avatar class="rounded-lg" color="primary" variant="tonal" size="48">
                     <v-icon color="primary">mdi-package-variant-closed</v-icon>
                   </v-avatar>
-                  <v-icon color="grey-lighten-1">mdi-open-in-new</v-icon>
+                  <v-icon color="grey">mdi-open-in-new</v-icon>
                 </div>
                 <div>
                   <div class="text-title-medium font-weight-bold my-3">
                     設定攤位商品
                   </div>
-                  <div class="text-grey">各攤位銷售品項的上架與價格設定。</div>
+                  <div class="text-medium-emphasis">各攤位銷售品項的上架與價格設定。</div>
                 </div>
               </v-card>
             </v-col>
@@ -131,16 +132,16 @@
                 @click="router.push('/sales-report')"
               >
                 <div class="d-flex justify-space-between">
-                  <v-avatar class="rounded-lg" color="blue-lighten-5" size="48">
+                  <v-avatar class="rounded-lg" color="primary" variant="tonal" size="48">
                     <v-icon color="primary">mdi-receipt-text-outline</v-icon>
                   </v-avatar>
-                  <v-icon color="grey-lighten-1">mdi-open-in-new</v-icon>
+                  <v-icon color="grey">mdi-open-in-new</v-icon>
                 </div>
                 <div>
                   <div class="text-title-medium font-weight-bold my-3">
                     攤位銷售紀錄
                   </div>
-                  <div class="text-grey">查看各攤位訂單明細與展覽總收入。</div>
+                  <div class="text-medium-emphasis">查看各攤位訂單明細與展覽總收入。</div>
                 </div>
               </v-card>
             </v-col>
@@ -153,18 +154,19 @@
                 <div class="d-flex justify-space-between">
                   <v-avatar
                     class="rounded-lg"
-                    color="green-lighten-5"
+                    color="success"
+                    variant="tonal"
                     size="48"
                   >
                     <v-icon color="primary">mdi-cash-multiple</v-icon>
                   </v-avatar>
-                  <v-icon color="grey-lighten-1">mdi-open-in-new</v-icon>
+                  <v-icon color="grey">mdi-open-in-new</v-icon>
                 </div>
                 <div>
                   <div class="text-title-medium font-weight-bold my-3">
                     賣家拆賬
                   </div>
-                  <div class="text-grey">
+                  <div class="text-medium-emphasis">
                     依原價計算各賣家應得金額並標記付款狀態。
                   </div>
                 </div>
@@ -177,8 +179,8 @@
 
     <template v-if="mainStore.profile?.is_seller">
       <div
-        class="text-title-large font-weight-bold py-2 pl-4 w-100 mb-6 text-grey-darken-4"
-        style="border-left: 4px solid #2196f3"
+        class="text-title-large font-weight-bold py-2 pl-4 w-100 mb-6 text-high-emphasis"
+        style="border-left: 4px solid rgb(var(--v-theme-primary))"
       >
         賣家管理區
       </div>
@@ -189,7 +191,8 @@
           >
             <v-avatar
               class="rounded-lg"
-              color="rgba(33, 150, 243, 0.15)"
+              color="primary"
+              variant="tonal"
               size="48"
             >
               <v-icon color="primary">mdi-tag-plus</v-icon>
@@ -198,7 +201,7 @@
               <div class="text-title-medium font-weight-bold my-3">
                 設定商品
               </div>
-              <div class="text-grey">新增或修改您的個人商品</div>
+              <div class="text-medium-emphasis">新增或修改您的個人商品</div>
             </div>
             <v-btn
               class="text-primary font-weight-bold px-0 d-flex align-center justify-start mt-2"
@@ -217,7 +220,8 @@
           >
             <v-avatar
               class="rounded-lg"
-              color="rgba(33, 150, 243, 0.15)"
+              color="primary"
+              variant="tonal"
               size="48"
             >
               <v-icon color="primary">mdi-account-check</v-icon>
@@ -226,7 +230,7 @@
               <div class="text-title-medium font-weight-bold my-3">
                 設定可售攤主
               </div>
-              <div class="text-grey">授權特定攤主販售您的商品</div>
+              <div class="text-medium-emphasis">授權特定攤主販售您的商品</div>
             </div>
             <v-btn
               class="text-primary font-weight-bold px-0 d-flex align-center justify-start mt-2"
@@ -245,7 +249,8 @@
           >
             <v-avatar
               class="rounded-lg"
-              color="rgba(33, 150, 243, 0.15)"
+              color="primary"
+              variant="tonal"
               size="48"
             >
               <v-icon color="primary">mdi-chart-line</v-icon>
@@ -254,7 +259,7 @@
               <div class="text-title-medium font-weight-bold my-3">
                 商品銷售統計
               </div>
-              <div class="text-grey">查看商品在各展覽的銷售表現</div>
+              <div class="text-medium-emphasis">查看商品在各展覽的銷售表現</div>
             </div>
             <v-btn
               class="text-primary font-weight-bold px-0 d-flex align-center justify-start mt-2"

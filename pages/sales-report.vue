@@ -3,12 +3,12 @@
     <v-row align="end" class="mb-6 mb-md-10">
       <v-col cols="12" sm="">
         <p
-          class="font-weight-black text-black mb-2"
+          class="font-weight-black text-high-emphasis mb-2"
           :class="mobile ? 'text-h5' : 'text-display-medium'"
         >
           攤位銷售紀錄
         </p>
-        <p class="text-grey-darken-1 mb-0">
+        <p class="text-medium-emphasis mb-0">
           查看各攤位總收入及每筆訂單明細，以展覽售價為計算基準。
         </p>
       </v-col>
@@ -39,7 +39,7 @@
         class="mb-4"
       >
         <!-- 手機版標題 -->
-        <v-expansion-panel-title v-if="mobile" class="bg-primary text-white">
+        <v-expansion-panel-title v-if="mobile" class="bg-primary">
           <div class="w-100 pr-2">
             <div class="d-flex justify-space-between align-center mb-2">
               <span class="font-weight-bold text-truncate">
@@ -51,16 +51,16 @@
               >
             </div>
             <div class="d-flex align-center ga-2 flex-wrap">
-              <v-chip size="x-small" color="white" variant="outlined">
+              <v-chip size="x-small" color="on-primary" variant="outlined">
                 攤位: {{ booth.booth_number }}
               </v-chip>
-              <v-chip size="x-small" color="white" variant="outlined">
+              <v-chip size="x-small" color="on-primary" variant="outlined">
                 {{ booth.order_count }} 筆
               </v-chip>
               <v-btn
                 size="x-small"
                 variant="outlined"
-                color="white"
+                color="on-primary"
                 prepend-icon="mdi-download"
                 @click.stop="exportBooth(booth)"
               >
@@ -71,14 +71,14 @@
         </v-expansion-panel-title>
 
         <!-- 桌機版標題 -->
-        <v-expansion-panel-title v-else class="bg-primary text-white">
+        <v-expansion-panel-title v-else class="bg-primary">
           <div class="d-flex justify-space-between w-100 align-center pr-4">
             <div>
               <v-icon icon="mdi-storefront" class="mr-2"></v-icon>
               <strong>{{ booth.exhibition_name }}</strong>
               <v-chip
                 size="x-small"
-                color="white"
+                color="on-primary"
                 variant="outlined"
                 class="ml-2"
               >
@@ -86,7 +86,7 @@
               </v-chip>
               <v-chip
                 size="x-small"
-                color="white"
+                color="on-primary"
                 variant="outlined"
                 class="ml-2"
               >
@@ -97,7 +97,7 @@
               <v-btn
                 size="x-small"
                 variant="outlined"
-                color="white"
+                color="on-primary"
                 prepend-icon="mdi-download"
                 @click.stop="exportBooth(booth)"
               >
@@ -110,7 +110,7 @@
           </div>
         </v-expansion-panel-title>
 
-        <v-expansion-panel-text class="pa-0 bg-grey-lighten-4">
+        <v-expansion-panel-text class="pa-0 bg-surface-light">
           <v-alert
             v-if="booth.orders.length === 0"
             type="info"
@@ -127,14 +127,14 @@
               :key="order.id"
               border
               elevation="0"
-              class="mb-3 pa-3 rounded-lg bg-white"
+              class="mb-3 pa-3 rounded-lg bg-surface"
             >
               <div class="d-flex justify-space-between align-start">
                 <div style="min-width: 0">
                   <div class="font-weight-bold text-truncate">
                     {{ order.order_number }}
                   </div>
-                  <div class="text-caption text-grey">
+                  <div class="text-caption text-medium-emphasis">
                     {{ formatDateTime(order.created_at) }}
                   </div>
                 </div>
@@ -181,7 +181,7 @@
               <v-divider class="my-2"></v-divider>
 
               <div class="d-flex align-center justify-space-between">
-                <span class="text-caption text-grey"
+                <span class="text-caption text-medium-emphasis"
                   >電話 {{ order.phone }}</span
                 >
                 <div>
@@ -206,7 +206,7 @@
                     v-else
                     icon="mdi-lock-outline"
                     variant="text"
-                    color="grey-lighten-1"
+                    color="grey"
                     size="small"
                     disabled
                   ></v-btn>
@@ -223,7 +223,7 @@
               item-value="id"
               show-expand
               density="comfortable"
-              class="rounded-xl border bg-white"
+              class="rounded-xl border bg-surface"
             >
               <template v-slot:item.created_at="{ item }">
                 {{ formatDateTime(item.created_at) }}
@@ -265,7 +265,7 @@
                       <v-btn
                         icon="mdi-delete-outline"
                         variant="text"
-                        color="grey-lighten-1"
+                        color="grey"
                         size="x-small"
                         disabled
                       ></v-btn>
@@ -284,13 +284,13 @@
 
               <template v-slot:expanded-row="{ columns, item }">
                 <tr>
-                  <td :colspan="columns.length" class="bg-grey-lighten-5 pa-4">
+                  <td :colspan="columns.length" class="bg-surface-light pa-4">
                     <div
-                      class="text-caption font-weight-bold mb-2 text-grey-darken-2"
+                      class="text-caption font-weight-bold mb-2 text-medium-emphasis"
                     >
                       訂單品項明細：
                     </div>
-                    <v-table density="compact" class="border rounded bg-white">
+                    <v-table density="compact" class="border rounded bg-surface">
                       <thead>
                         <tr>
                           <th>品項名稱</th>
@@ -337,7 +337,7 @@
     <!-- 手動新增銷量 Dialog -->
     <v-dialog v-model="addDialog" max-width="600px" persistent>
       <v-card rounded="xl">
-        <v-card-title class="bg-primary text-white pa-4 d-flex align-center">
+        <v-card-title class="bg-primary pa-4 d-flex align-center">
           <v-icon class="mr-2">mdi-cart-plus</v-icon>
           手動新增銷售
         </v-card-title>
@@ -349,8 +349,6 @@
             :items="boothsData"
             item-title="exhibition_name"
             item-value="id"
-            variant="filled"
-            bg-color="grey-lighten-4"
             :disabled="manualCart.length > 0"
             density="comfortable"
           >
@@ -391,7 +389,7 @@
                     "
                   >
                     <template v-slot:append v-if="item.is_paid">
-                      <v-icon color="blue" size="small">mdi-lock</v-icon>
+                      <v-icon color="primary" size="small">mdi-lock</v-icon>
                     </template>
                   </v-list-item>
                 </template>
@@ -449,7 +447,7 @@
             </v-list-item>
             <v-divider></v-divider>
             <div
-              class="pa-4 d-flex justify-space-between align-center bg-grey-lighten-5"
+              class="pa-4 d-flex justify-space-between align-center bg-surface-light"
             >
               <span class="text-subtitle-1">總金額</span>
               <span class="text-h6 font-weight-black text-primary"
@@ -503,7 +501,7 @@
         <v-divider></v-divider>
         <v-card-actions class="pa-4">
           <v-spacer></v-spacer>
-          <v-btn variant="text" color="grey-darken-1" @click="addDialog = false"
+          <v-btn variant="text" color="grey" @click="addDialog = false"
             >取消</v-btn
           >
           <v-btn

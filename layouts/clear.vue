@@ -1,7 +1,14 @@
 <template>
   <v-app>
     <v-layout>
-      <v-main>
+      <v-main class="bg-background">
+        <div
+          v-if="isPublicPath(route.path)"
+          class="position-absolute"
+          style="top: 12px; right: 12px; z-index: 5"
+        >
+          <ThemeToggle />
+        </div>
         <NuxtPage />
       </v-main>
       <AppUi />
@@ -13,6 +20,7 @@
 const mainStore = useMainStore();
 const user = useSupabaseUser();
 const router = useRouter();
+const route = useRoute();
 
 watch(
   user,

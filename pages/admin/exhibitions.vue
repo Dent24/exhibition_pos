@@ -3,12 +3,12 @@
     <v-row align="end" class="mb-6">
       <v-col cols="12" md="">
         <p
-          class="font-weight-black text-black mb-2"
+          class="font-weight-black text-high-emphasis mb-2"
           :class="mobile ? 'text-h5' : 'text-display-medium'"
         >
           展覽管理
         </p>
-        <p class="text-grey-darken-1 mb-0">
+        <p class="text-medium-emphasis mb-0">
           新增展覽後，攤主即可在「設定參展攤位」登記攤位。
         </p>
       </v-col>
@@ -65,7 +65,7 @@
               icon="mdi-pencil-outline"
               size="small"
               variant="text"
-              color="blue-darken-1"
+              color="primary"
               @click="openDialog(item)"
             />
             <v-btn

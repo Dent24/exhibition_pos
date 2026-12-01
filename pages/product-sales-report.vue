@@ -3,12 +3,12 @@
     <v-row align="end" class="mb-6">
       <v-col>
         <p
-          class="font-weight-black text-black mb-2"
+          class="font-weight-black text-high-emphasis mb-2"
           :class="mobile ? 'text-h5' : 'text-display-medium'"
         >
           商品銷售統計
         </p>
-        <p class="text-grey-darken-1 mb-0">查看商品在各展覽的銷售表現</p>
+        <p class="text-medium-emphasis mb-0">查看商品在各展覽的銷售表現</p>
       </v-col>
     </v-row>
 
@@ -28,7 +28,7 @@
         class="mb-4 border-lg"
       >
         <!-- 手機版標題 -->
-        <v-expansion-panel-title v-if="mobile" class="bg-primary text-white">
+        <v-expansion-panel-title v-if="mobile" class="bg-primary">
           <div class="w-100 pr-2">
             <div class="font-weight-black text-truncate mb-1">
               <v-icon icon="mdi-calendar-star" size="18" class="mr-1"></v-icon>
@@ -42,7 +42,7 @@
         </v-expansion-panel-title>
 
         <!-- 桌機版標題 -->
-        <v-expansion-panel-title v-else class="bg-primary text-white">
+        <v-expansion-panel-title v-else class="bg-primary">
           <v-row no-gutters align="center">
             <v-col cols="6" class="text-h6 font-weight-black">
               <v-icon icon="mdi-calendar-star" class="mr-2"></v-icon>
@@ -59,7 +59,7 @@
           </v-row>
         </v-expansion-panel-title>
 
-        <v-expansion-panel-text class="pa-4 bg-grey-lighten-5">
+        <v-expansion-panel-text class="pa-4 bg-surface-light">
           <v-card
             v-for="booth in ex.booths"
             :key="booth.booth_id"
@@ -89,8 +89,7 @@
                 <v-btn
                   v-if="!booth.all_paid"
                   size="small"
-                  color="orange-darken-1"
-                  elevation="1"
+                  color="warning"
                   @click="confirmBoothPayment(booth)"
                 >
                   確認整攤收款
@@ -98,7 +97,7 @@
                 <v-chip
                   v-else
                   size="small"
-                  color="blue"
+                  color="primary"
                   variant="flat"
                   prepend-icon="mdi-check-circle"
                 >
@@ -110,7 +109,7 @@
             <v-toolbar
               v-else
               density="compact"
-              color="white"
+              color="surface"
               class="border-b px-4"
             >
               <v-icon
@@ -133,8 +132,7 @@
                 <v-btn
                   v-if="!booth.all_paid"
                   size="small"
-                  color="orange-darken-1"
-                  elevation="1"
+                  color="warning"
                   @click="confirmBoothPayment(booth)"
                 >
                   確認整攤收款
@@ -142,7 +140,7 @@
                 <v-chip
                   v-else
                   size="small"
-                  color="blue"
+                  color="primary"
                   variant="flat"
                   prepend-icon="mdi-check-circle"
                 >
@@ -152,7 +150,7 @@
             </v-toolbar>
 
             <!-- 手機版：項目卡片 -->
-            <div v-if="mobile" class="pa-2 bg-white">
+            <div v-if="mobile" class="pa-2 bg-surface">
               <v-card
                 v-for="item in booth.items"
                 :key="item.key"
@@ -172,7 +170,7 @@
                   </v-icon>
                   <span
                     class="font-weight-bold flex-grow-1 text-truncate"
-                    :class="item.quantity === 0 ? 'text-grey' : ''"
+                    :class="item.quantity === 0 ? 'text-medium-emphasis' : ''"
                   >
                     {{ item.display_name }}
                   </span>
@@ -187,7 +185,7 @@
                 </div>
                 <div
                   v-if="item.is_bundle"
-                  class="text-caption text-grey-darken-1 mt-1"
+                  class="text-caption text-medium-emphasis mt-1"
                 >
                   <v-icon size="10">mdi-subdirectory-arrow-right</v-icon>
                   內含您的商品：{{ item.sub_products.join("、") }}
@@ -196,13 +194,13 @@
                 <v-divider class="my-2"></v-divider>
 
                 <div class="d-flex justify-space-between align-center">
-                  <span class="text-caption text-grey-darken-1">
+                  <span class="text-caption text-medium-emphasis">
                     原價/件 ${{ item.event_price }} · 銷量
                     {{ item.quantity }}
                   </span>
                   <span
                     class="font-weight-black"
-                    :class="item.quantity === 0 ? 'text-grey' : 'text-primary'"
+                    :class="item.quantity === 0 ? 'text-medium-emphasis' : 'text-primary'"
                   >
                     ${{ item.revenue }}
                   </span>
@@ -211,9 +209,9 @@
             </div>
 
             <!-- 桌機版：表格 -->
-            <v-table v-else density="comfortable" class="bg-white">
+            <v-table v-else density="comfortable" class="bg-surface">
               <thead>
-                <tr class="bg-grey-lighten-4">
+                <tr class="bg-surface-light">
                   <th class="text-left">銷售項目 / 來源</th>
                   <th class="text-center">原價/件</th>
                   <th class="text-center">銷量</th>
@@ -227,7 +225,7 @@
                       <v-icon
                         v-if="item.is_bundle"
                         size="small"
-                        color="purple"
+                        color="secondary"
                         class="mr-1"
                         >mdi-package-variant</v-icon
                       >
@@ -236,14 +234,14 @@
                       >
                       <span
                         class="font-weight-bold"
-                        :class="item.quantity === 0 ? 'text-grey' : ''"
+                        :class="item.quantity === 0 ? 'text-medium-emphasis' : ''"
                       >
                         {{ item.display_name }}
                       </span>
                     </div>
                     <div
                       v-if="item.is_bundle"
-                      class="text-caption text-grey-darken-1 mt-1"
+                      class="text-caption text-medium-emphasis mt-1"
                     >
                       <v-icon size="10">mdi-subdirectory-arrow-right</v-icon>
                       內含您的商品：{{ item.sub_products.join("、") }}
@@ -251,7 +249,7 @@
                   </td>
                   <td
                     class="text-center"
-                    :class="item.quantity === 0 ? 'text-grey' : ''"
+                    :class="item.quantity === 0 ? 'text-medium-emphasis' : ''"
                   >
                     ${{ item.event_price }}
                   </td>
@@ -267,7 +265,7 @@
                   </td>
                   <td
                     class="text-right font-weight-black"
-                    :class="item.quantity === 0 ? 'text-grey' : 'text-primary'"
+                    :class="item.quantity === 0 ? 'text-medium-emphasis' : 'text-primary'"
                   >
                     ${{ item.revenue }}
                   </td>
@@ -283,8 +281,8 @@
       v-if="exhibitionReport.length === 0 && !loading"
       class="text-center pa-12"
     >
-      <v-icon size="64" color="grey-lighten-1">mdi-chart-box-outline</v-icon>
-      <p class="text-grey mt-4">尚無上架或銷售紀錄</p>
+      <v-icon size="64" color="grey">mdi-chart-box-outline</v-icon>
+      <p class="text-medium-emphasis mt-4">尚無上架或銷售紀錄</p>
     </div>
   </v-container>
 </template>
@@ -527,6 +525,6 @@ onMounted(fetchExhibitionReport);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
 }
 .border-lg {
-  border: 1px solid #e0e0e0 !important;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity)) !important;
 }
 </style>

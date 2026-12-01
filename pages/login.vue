@@ -1,14 +1,14 @@
 <template>
   <div class="outer-box">
-    <div class="mb-4 text-center">
-      <h1 class="text-display-small text-indigo-darken-1 mb-2">展場POS系統</h1>
-      <p class="text-title-small text-grey-darken-1">攤主/賣家登入入口</p>
+    <div class="mb-6 text-center">
+      <h1 class="text-h4 font-weight-bold mb-1">展場POS系統</h1>
+      <p class="text-title-small text-medium-emphasis">攤主/賣家登入入口</p>
     </div>
     <v-card class="rounded-lg overflow-hidden">
-      <v-card-title class="text-center py-8 bg-primary elevation-3">
+      <v-card-title class="text-center pt-8 pb-0 text-h5 font-weight-bold">
         會員登入
       </v-card-title>
-      <v-card-text class="bg-white px-10 py-6">
+      <v-card-text class="px-8 px-sm-10 py-6">
         <v-form ref="form" v-model="valid" lazy-validation>
           <div class="mb-6">
             <label class="d-block mb-2 ml-1"> 信箱 (Email) </label>
@@ -17,14 +17,10 @@
               type="email"
               :rules="emailRules"
               required
-              bg-color="#e5e2e1"
-              class="rounded-b-0"
               density="comfortable"
               hide-details
               placeholder="example@domain.com"
               prepend-inner-icon="mdi-account"
-              rounded="t-lg"
-              variant="filled"
             ></v-text-field>
           </div>
           <div class="mb-6">
@@ -34,15 +30,11 @@
               :rules="passwordRules"
               required
               @keyup.enter="handleLogin"
-              bg-color="#e5e2e1"
-              class="rounded-b-0"
               density="comfortable"
               hide-details
               placeholder="••••••••"
               prepend-inner-icon="mdi-lock"
-              rounded="t-lg"
               type="password"
-              variant="filled"
             ></v-text-field>
           </div>
           <v-alert v-if="errorMsg" type="error" variant="tonal" class="my-3">
@@ -53,9 +45,8 @@
             :disabled="!valid"
             :loading="loading"
             block
-            class="font-bold rounded-xl text-white"
+            class="font-bold rounded-xl"
             color="primary"
-            elevation="4"
             size="x-large"
           >
             登入
@@ -73,7 +64,7 @@
           </v-btn>
           <v-btn
             class="font-semibold text-sm lowercase"
-            color="grey-darken-1"
+            color="grey"
             variant="text"
             to="/forgot-password"
           >

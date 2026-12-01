@@ -1,10 +1,10 @@
 <template>
   <div class="outer-box">
     <v-card class="rounded-lg overflow-hidden my-6">
-      <v-card-title class="text-center py-8 bg-primary elevation-3">
+      <v-card-title class="text-center pt-8 pb-0 text-h5 font-weight-bold">
         會員註冊
       </v-card-title>
-      <v-card-text class="bg-white px-10 py-6">
+      <v-card-text class="px-8 px-sm-10 py-6">
         <!-- 註冊完成：顯示復原碼，確認保存後才進入系統 -->
         <template v-if="recoveryCode">
           <v-alert type="success" variant="tonal" class="mb-4">
@@ -14,7 +14,7 @@
           <v-btn
             :disabled="!codeSaved"
             block
-            class="font-bold rounded-xl text-white"
+            class="font-bold rounded-xl"
             color="primary"
             size="x-large"
             @click="router.push('/')"
@@ -30,14 +30,10 @@
               type="email"
               :rules="emailRules"
               required
-              bg-color="#e5e2e1"
-              class="rounded-b-0"
               density="comfortable"
               hide-details
               placeholder="example@domain.com"
               prepend-inner-icon="mdi-account"
-              rounded="t-lg"
-              variant="filled"
             />
           </div>
           <div class="mb-4">
@@ -46,14 +42,10 @@
               v-model="nickname"
               :rules="nicknameRules"
               required
-              bg-color="#e5e2e1"
-              class="rounded-b-0"
               density="comfortable"
               hide-details
               placeholder="nickname"
               prepend-inner-icon="mdi-account-circle"
-              rounded="t-lg"
-              variant="filled"
             />
           </div>
           <div class="mb-4">
@@ -62,15 +54,11 @@
               v-model="password"
               :rules="passwordRules"
               required
-              bg-color="#e5e2e1"
-              class="rounded-b-0"
               density="comfortable"
               hide-details
               placeholder="••••••••"
               prepend-inner-icon="mdi-lock"
-              rounded="t-lg"
               type="password"
-              variant="filled"
             />
           </div>
           <div class="mb-4">
@@ -79,15 +67,11 @@
               v-model="confirmPassword"
               :rules="confirmPasswordRules"
               required
-              bg-color="#e5e2e1"
-              class="rounded-b-0"
               density="comfortable"
               hide-details
               placeholder="••••••••"
               prepend-inner-icon="mdi-lock-check"
-              rounded="t-lg"
               type="password"
-              variant="filled"
             />
           </div>
           <v-row class="mb-4">
@@ -121,9 +105,8 @@
             :disabled="!valid"
             :loading="loading"
             block
-            class="font-bold rounded-xl text-white"
+            class="font-bold rounded-xl"
             color="primary"
-            elevation="4"
             size="x-large"
           >
             註冊

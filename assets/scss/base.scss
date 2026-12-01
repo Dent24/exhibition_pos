@@ -1,9 +1,32 @@
-.v-main {
-  background: #f1f1f1;
+// 全域字型：Noto Sans TC（於 nuxt.config.ts 載入），英數字使用 Inter
+html,
+body,
+.v-application {
+  font-family: "Inter", "Noto Sans TC", system-ui, -apple-system, "PingFang TC",
+    "Microsoft JhengHei", sans-serif !important;
 }
+
+.v-application {
+  font-feature-settings: "tnum"; // 金額、數量等數字等寬對齊
+}
+
 // 登入／註冊／忘記密碼等置中卡片容器
 .outer-box {
   margin: 0 auto;
   max-width: 480px;
   width: 100%;
+  padding: 48px 16px 32px; // 避免貼齊視窗頂端
+}
+
+// 主題色淡底（取代 blue-lighten-5 等寫死色階，深色模式自動適用）
+@each $name in primary, secondary, success, warning, error, info {
+  .bg-#{$name}-tonal {
+    background-color: rgba(var(--v-theme-#{$name}), 0.12) !important;
+    color: rgb(var(--v-theme-on-surface));
+  }
+}
+
+// 一般連結跟隨主題主色（瀏覽器預設的藍紫色在深色模式下難以辨識）
+.v-application a:not(.v-btn):not(.v-list-item) {
+  color: rgb(var(--v-theme-primary));
 }

@@ -1,14 +1,20 @@
 <template>
-  <v-layout>
-    <v-app-bar color="primary" elevation="2">
+  <v-app>
+    <v-app-bar>
       <v-app-bar-nav-icon
         v-if="mobile"
         @click="drawer = !drawer"
       ></v-app-bar-nav-icon>
       <v-app-bar-title class="cursor-pointer" @click="router.push('/')">
-        展場POS系統
+        <span class="d-inline-flex align-center ga-2 font-weight-bold">
+          <v-avatar color="primary" size="30" rounded="lg">
+            <v-icon size="18">mdi-cash-register</v-icon>
+          </v-avatar>
+          展場POS系統
+        </span>
       </v-app-bar-title>
       <v-spacer />
+      <ThemeToggle class="mr-1" />
       <v-skeleton-loader
         v-if="mainStore.loading"
         type="text"
@@ -40,20 +46,18 @@
         variant="text"
         @click="handleLogout"
       ></v-btn>
-      <v-btn v-else class="mr-4" variant="outlined" @click="handleLogout"
+      <v-btn v-else class="mr-4" variant="tonal" @click="handleLogout"
         >登出</v-btn
       >
     </v-app-bar>
 
     <v-navigation-drawer
       v-model="drawer"
-      class="elevation-3"
-      color="white"
       width="280"
       :permanent="!mobile"
       :temporary="mobile"
     >
-      <v-list v-model:opened="open">
+      <v-list v-model:opened="open" nav>
         <v-list-group value="Owner" v-if="mainStore.profile?.is_owner">
           <template v-slot:activator="{ props }">
             <v-list-item v-bind="props" title="攤主管理區"></v-list-item>
@@ -108,12 +112,12 @@
       </v-list>
     </v-navigation-drawer>
 
-    <v-main class="fill-height" style="min-height: 100vh">
+    <v-main class="fill-height bg-background" style="min-height: 100vh">
       <NuxtPage />
     </v-main>
 
     <AppUi />
-  </v-layout>
+  </v-app>
 </template>
 
 <script setup lang="ts">
@@ -244,5 +248,18 @@ watch(
 <style scoped>
 .list-item {
   padding-left: 16px;
+}
+/* 側邊選單字級：標題 16px、說明 13px、分組標題 15px */
+:deep(.v-navigation-drawer .v-list-item-title) {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+:deep(.v-navigation-drawer .v-list-item-subtitle) {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+:deep(.v-navigation-drawer .v-list-group__header .v-list-item-title) {
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 </style>

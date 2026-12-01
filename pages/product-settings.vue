@@ -3,12 +3,12 @@
     <v-row align="end" class="mb-6 mb-md-10">
       <v-col cols="12" sm="">
         <p
-          class="font-weight-black text-black mb-2"
+          class="font-weight-black text-high-emphasis mb-2"
           :class="mobile ? 'text-h5' : 'text-display-medium'"
         >
           設定商品
         </p>
-        <p class="text-grey-darken-1 mb-0">管理您的個人原創商品與庫存數量。</p>
+        <p class="text-medium-emphasis mb-0">管理您的個人原創商品與庫存數量。</p>
       </v-col>
       <v-col cols="12" sm="auto">
         <v-btn
@@ -51,10 +51,10 @@
             <div class="font-weight-bold text-subtitle-1 text-truncate">
               {{ item.name }}
             </div>
-            <div class="text-caption text-grey">商品編號: #{{ item.id }}</div>
+            <div class="text-caption text-medium-emphasis">商品編號: #{{ item.id }}</div>
           </div>
           <v-btn
-            color="blue-darken-1"
+            color="primary"
             icon="mdi-pencil-outline"
             size="small"
             variant="text"
@@ -73,7 +73,7 @@
 
         <div class="d-flex justify-space-between align-center">
           <div>
-            <span class="text-caption text-grey-darken-1 mr-2">原價</span>
+            <span class="text-caption text-medium-emphasis mr-2">原價</span>
             <span class="font-weight-medium">{{ item.priceDisplay }}</span>
           </div>
           <v-chip
@@ -91,7 +91,7 @@
         v-if="productTableItems.length === 0 && !loading"
         border
         elevation="0"
-        class="rounded-lg pa-10 text-center text-grey"
+        class="rounded-lg pa-10 text-center text-medium-emphasis"
       >
         目前尚無商品，點擊上方新增
       </v-card>
@@ -128,7 +128,7 @@
               <div class="font-weight-bold text-subtitle-1">
                 {{ item.name }}
               </div>
-              <div class="text-caption text-grey">商品編號: #{{ item.id }}</div>
+              <div class="text-caption text-medium-emphasis">商品編號: #{{ item.id }}</div>
             </div>
           </div>
         </template>
@@ -151,7 +151,7 @@
         <template v-slot:item.actions="{ item }">
           <div class="d-flex justify-end">
             <v-btn
-              color="blue-darken-1"
+              color="primary"
               icon="mdi-pencil-outline"
               size="small"
               variant="text"
@@ -168,7 +168,7 @@
         </template>
 
         <template v-slot:no-data>
-          <div class="pa-10 text-grey">目前尚無商品，點擊右上方新增</div>
+          <div class="pa-10 text-medium-emphasis">目前尚無商品，點擊右上方新增</div>
         </template>
       </v-data-table>
     </v-card>
@@ -179,17 +179,17 @@
       persistent
       transition="dialog-bottom-transition"
     >
-      <v-card class="rounded-xl overflow-hidden elevation-24 bg-surface">
+      <v-card class="rounded-xl overflow-hidden bg-surface">
         <div
-          class="px-6 py-5 bg-grey-lighten-5 border-b d-flex justify-space-between align-center"
+          class="px-6 py-5 bg-surface-light border-b d-flex justify-space-between align-center"
         >
-          <h3 class="text-h6 font-weight-black text-grey-darken-4">
+          <h3 class="text-h6 font-weight-black text-high-emphasis">
             {{ isEdit ? "修改商品資訊" : "新增個人商品" }}
           </h3>
           <v-btn
             icon="mdi-close"
             variant="text"
-            color="grey-darken-1"
+            color="grey"
             @click="dialog = false"
           ></v-btn>
         </div>
@@ -197,70 +197,61 @@
         <v-card-text class="pa-8">
           <div class="mb-6">
             <label
-              class="text-subtitle-2 font-weight-bold text-grey-darken-2 d-block mb-2"
+              class="text-subtitle-2 font-weight-bold text-medium-emphasis d-block mb-2"
               >商品名稱</label
             >
             <v-text-field
               v-model="form.name"
               placeholder="例如：原創角色壓克力吊飾"
-              variant="filled"
               flat
               hide-details
-              bg-color="grey-lighten-4"
-              rounded="t-lg"
             ></v-text-field>
           </div>
 
           <v-row class="mb-4">
             <v-col cols="6">
               <label
-                class="text-subtitle-2 font-weight-bold text-grey-darken-2 d-block mb-2"
+                class="text-subtitle-2 font-weight-bold text-medium-emphasis d-block mb-2"
                 >原價 (NT$)</label
               >
               <v-text-field
                 v-model.number="form.original_price"
                 type="number"
                 prefix="$"
-                variant="filled"
                 flat
                 hide-details
-                bg-color="grey-lighten-4"
-                rounded="t-lg"
               ></v-text-field>
             </v-col>
             <v-col cols="6">
               <label
-                class="text-subtitle-2 font-weight-bold text-grey-darken-2 d-block mb-2"
+                class="text-subtitle-2 font-weight-bold text-medium-emphasis d-block mb-2"
                 >總庫存</label
               >
               <v-text-field
                 v-model.number="form.total_inventory"
                 type="number"
-                variant="filled"
                 flat
                 hide-details
-                bg-color="grey-lighten-4"
-                rounded="t-lg"
               ></v-text-field>
             </v-col>
           </v-row>
 
-          <div class="bg-blue-lighten-5 pa-4 rounded-lg d-flex align-center">
+          <div class="bg-primary-tonal pa-4 rounded-lg d-flex align-center">
             <v-icon color="primary" class="mr-3" size="20"
               >mdi-information</v-icon
             >
-            <div class="text-caption text-blue-darken-4 leading-relaxed">
+            <div class="text-caption text-primary leading-relaxed">
               庫存設定為總發放/製作數量。若已在展覽中售出，系統會自動在結帳後扣除剩餘庫存。
             </div>
           </div>
         </v-card-text>
 
         <v-divider></v-divider>
-        <v-card-actions class="px-8 py-6 bg-grey-lighten-5">
+        <v-card-actions class="px-8 py-6 bg-surface-light">
           <v-spacer></v-spacer>
           <v-btn
             variant="text"
-            class="font-weight-bold px-6 text-grey-darken-1"
+            class="font-weight-bold px-6 text-medium-emphasis"
             @click="dialog = false"
             >取消</v-btn
           >

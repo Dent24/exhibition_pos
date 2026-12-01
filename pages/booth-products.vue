@@ -3,12 +3,12 @@
     <v-row align="end" class="mb-6 mb-md-10">
       <v-col>
         <p
-          class="font-weight-black text-black mb-2"
+          class="font-weight-black text-high-emphasis mb-2"
           :class="mobile ? 'text-h5' : 'text-display-medium'"
         >
           設定攤位商品
         </p>
-        <p class="text-grey-darken-1 mb-0">
+        <p class="text-medium-emphasis mb-0">
           各攤位銷售品項的上架、價格與組合包設定。
         </p>
       </v-col>
@@ -21,7 +21,7 @@
         class="mb-4"
       >
         <!-- 手機版標題：直式堆疊 -->
-        <v-expansion-panel-title v-if="mobile" class="bg-grey-lighten-4">
+        <v-expansion-panel-title v-if="mobile" class="bg-surface-light">
           <div class="w-100 pr-2">
             <div class="d-flex align-center justify-space-between mb-2">
               <span class="font-weight-bold text-primary text-truncate">{{
@@ -47,7 +47,7 @@
               <v-chip
                 v-if="!booth.exhibitions"
                 size="x-small"
-                color="deep-purple"
+                color="secondary"
                 variant="flat"
               >
                 通販
@@ -66,7 +66,7 @@
         </v-expansion-panel-title>
 
         <!-- 桌機版標題 -->
-        <v-expansion-panel-title v-else class="bg-grey-lighten-4">
+        <v-expansion-panel-title v-else class="bg-surface-light">
           <v-row no-gutters align="center">
             <v-col cols="8">
               <span class="font-weight-bold text-primary">{{
@@ -76,7 +76,7 @@
                 v-if="!booth.exhibitions"
                 size="small"
                 class="ml-2"
-                color="deep-purple"
+                color="secondary"
                 variant="flat"
               >
                 通販
@@ -173,7 +173,7 @@
 
             <div
               v-if="booth.details.length === 0"
-              class="pa-6 text-center text-grey"
+              class="pa-6 text-center text-medium-emphasis"
             >
               目前尚無項目，請新增商品或組合包
             </div>
@@ -189,11 +189,12 @@
                 <v-avatar
                   :color="
                     item.bundle
-                      ? 'purple-lighten-5'
+                      ? 'secondary'
                       : item.is_paid
-                      ? 'blue-lighten-5'
-                      : 'grey-lighten-4'
+                      ? 'primary'
+                      : 'grey'
                   "
+                  variant="tonal"
                   rounded="lg"
                   size="36"
                   class="mr-3"
@@ -216,13 +217,13 @@
                 <div class="flex-grow-1" style="min-width: 0">
                   <div
                     class="font-weight-bold"
-                    :class="item.is_paid ? 'text-grey' : ''"
+                    :class="item.is_paid ? 'text-medium-emphasis' : ''"
                   >
                     {{ item.bundle ? item.bundle?.name : item.product?.name }}
                   </div>
                   <div
                     v-if="item.bundle"
-                    class="text-caption text-grey-darken-1"
+                    class="text-caption text-medium-emphasis"
                   >
                     {{
                       item.bundle.items.map((i) => i.product.name).join("、")
@@ -231,7 +232,7 @@
                 </div>
                 <v-chip
                   v-if="item.is_paid"
-                  color="blue"
+                  color="primary"
                   size="x-small"
                   variant="flat"
                   class="font-weight-bold flex-shrink-0"
@@ -241,7 +242,7 @@
                 </v-chip>
                 <v-chip
                   v-else
-                  color="orange-darken-1"
+                  color="warning"
                   size="x-small"
                   variant="tonal"
                   class="font-weight-bold flex-shrink-0"
@@ -255,25 +256,25 @@
               <div class="d-flex align-center justify-space-between">
                 <div class="d-flex ga-4 text-body-2">
                   <div>
-                    <div class="text-caption text-grey">原價</div>
+                    <div class="text-caption text-medium-emphasis">原價</div>
                     <span v-if="item.bundle" class="font-weight-bold"
                       >${{ calculateBundleOriginalPrice(item.bundle) }}</span
                     >
                     <span v-else>${{ item.product?.original_price }}</span>
                   </div>
                   <div>
-                    <div class="text-caption text-grey">現場售價</div>
+                    <div class="text-caption text-medium-emphasis">現場售價</div>
                     <span
                       :class="
                         item.is_paid
-                          ? 'text-grey'
+                          ? 'text-medium-emphasis'
                           : 'text-primary font-weight-black'
                       "
                       >${{ item.event_price }}</span
                     >
                   </div>
                   <div>
-                    <div class="text-caption text-grey">庫存</div>
+                    <div class="text-caption text-medium-emphasis">庫存</div>
                     <span
                       v-if="item.bundle"
                       :class="
@@ -297,7 +298,7 @@
 
                 <div class="flex-shrink-0">
                   <template v-if="item.is_paid">
-                    <v-icon icon="mdi-lock" color="blue" size="18"></v-icon>
+                    <v-icon icon="mdi-lock" color="primary" size="18"></v-icon>
                   </template>
                   <template
                     v-else-if="
@@ -309,7 +310,7 @@
                     <v-btn
                       icon="mdi-pencil-outline"
                       variant="text"
-                      color="blue-darken-1"
+                      color="primary"
                       size="small"
                       @click="
                         openEditDialog(getBoothByDetailId(item.id)?.id, item)
@@ -326,7 +327,7 @@
                   <v-icon
                     v-else
                     icon="mdi-lock-clock"
-                    color="grey-lighten-1"
+                    color="grey"
                     size="small"
                   ></v-icon>
                 </div>
@@ -350,11 +351,12 @@
                 <v-avatar
                   :color="
                     item.bundle
-                      ? 'purple-lighten-5'
+                      ? 'secondary'
                       : item.is_paid
-                      ? 'blue-lighten-5'
-                      : 'grey-lighten-4'
+                      ? 'primary'
+                      : 'grey'
                   "
+                  variant="tonal"
                   rounded="lg"
                   size="36"
                   class="mr-3"
@@ -377,11 +379,11 @@
                 <div>
                   <div
                     class="font-weight-bold"
-                    :class="item.is_paid ? 'text-grey' : ''"
+                    :class="item.is_paid ? 'text-medium-emphasis' : ''"
                   >
                     <template v-if="item.bundle">
                       {{ item.bundle?.name }}
-                      <span class="text-grey-darken-1 font-weight-regular">
+                      <span class="text-medium-emphasis font-weight-regular">
                         ({{
                           item.bundle.items
                             .map((i) => i.product.name)
@@ -400,7 +402,7 @@
             <template v-slot:item.status="{ item }">
               <v-chip
                 v-if="item.is_paid"
-                color="blue"
+                color="primary"
                 size="x-small"
                 variant="flat"
                 class="font-weight-bold"
@@ -410,7 +412,7 @@
               </v-chip>
               <v-chip
                 v-else
-                color="orange-darken-1"
+                color="warning"
                 size="x-small"
                 variant="tonal"
                 class="font-weight-bold"
@@ -422,10 +424,10 @@
 
             <template v-slot:item.product.original_price="{ item }">
               <div v-if="item.bundle" class="d-flex flex-column">
-                <span class="text-grey-darken-2 font-weight-bold"
+                <span class="text-medium-emphasis font-weight-bold"
                   >${{ calculateBundleOriginalPrice(item.bundle) }}</span
                 >
-                <span class="text-caption text-purple">組合原價</span>
+                <span class="text-caption text-secondary">組合原價</span>
               </div>
               <span v-else>${{ item.product?.original_price }}</span>
             </template>
@@ -433,7 +435,7 @@
             <template v-slot:item.event_price="{ item }">
               <span
                 :class="
-                  item.is_paid ? 'text-grey' : 'text-primary font-weight-black'
+                  item.is_paid ? 'text-medium-emphasis' : 'text-primary font-weight-black'
                 "
               >
                 ${{ item.event_price }}
@@ -468,9 +470,8 @@
               <div v-if="item.is_paid" class="d-flex align-center justify-end">
                 <v-chip
                   size="x-small"
-                  color="blue-lighten-4"
-                  text-color="blue-darken-2"
-                  variant="flat"
+                  color="primary"
+                  variant="tonal"
                 >
                   <v-icon start icon="mdi-lock" size="12"></v-icon> 帳務鎖定
                 </v-chip>
@@ -487,7 +488,7 @@
                 <v-btn
                   icon="mdi-pencil-outline"
                   variant="text"
-                  color="blue-darken-1"
+                  color="primary"
                   size="small"
                   @click="openEditDialog(getBoothByDetailId(item.id)?.id, item)"
                 ></v-btn>
@@ -503,14 +504,14 @@
               <div v-else class="d-flex align-center justify-end">
                 <v-icon
                   icon="mdi-lock-clock"
-                  color="grey-lighten-1"
+                  color="grey"
                   size="small"
                 ></v-icon>
               </div>
             </template>
 
             <template v-slot:no-data>
-              <div class="pa-10 text-grey">
+              <div class="pa-10 text-medium-emphasis">
                 目前尚無項目，請新增商品或組合包
               </div>
             </template>
@@ -526,11 +527,11 @@
       transition="dialog-bottom-transition"
       scrollable
     >
-      <v-card class="rounded-xl overflow-hidden elevation-24">
+      <v-card class="rounded-xl overflow-hidden">
         <div
-          class="px-6 py-5 bg-grey-lighten-5 border-b d-flex justify-space-between align-center"
+          class="px-6 py-5 bg-surface-light border-b d-flex justify-space-between align-center"
         >
-          <h3 class="font-weight-black text-grey-darken-4">
+          <h3 class="font-weight-black text-high-emphasis">
             {{
               isBundleMode
                 ? "設定組合販售"
@@ -549,22 +550,19 @@
         <v-card-text class="pa-8">
           <div v-if="isBundleMode" class="mb-6">
             <label
-              class="text-subtitle-2 font-weight-bold text-grey-darken-2 d-block mb-2"
+              class="text-subtitle-2 font-weight-bold text-medium-emphasis d-block mb-2"
               >組合包名稱</label
             >
             <v-text-field
               v-model="bundleForm.name"
               :disabled="isEdit"
               placeholder="例如：新刊豪華套組"
-              variant="filled"
               flat
               hide-details
-              bg-color="grey-lighten-4"
-              rounded="t-lg"
             ></v-text-field>
 
             <label
-              class="text-subtitle-2 font-weight-bold text-grey-darken-2 d-block mt-4 mb-2"
+              class="text-subtitle-2 font-weight-bold text-medium-emphasis d-block mt-4 mb-2"
               >選擇內容物</label
             >
             <v-select
@@ -576,16 +574,14 @@
               placeholder="請選擇商品 (可多選)"
               multiple
               chips
-              variant="filled"
               flat
               hide-details
-              bg-color="grey-lighten-4"
             ></v-select>
           </div>
 
           <div v-else class="mb-6">
             <label
-              class="text-subtitle-2 font-weight-bold text-grey-darken-2 d-block mb-2"
+              class="text-subtitle-2 font-weight-bold text-medium-emphasis d-block mb-2"
               >選擇商品</label
             >
             <v-select
@@ -594,32 +590,28 @@
               item-title="name"
               item-value="id"
               :disabled="isEdit"
-              variant="filled"
               flat
               hide-details
-              bg-color="grey-lighten-4"
             ></v-select>
           </div>
 
           <div class="mb-6">
             <label
-              class="text-subtitle-2 font-weight-bold text-grey-darken-2 d-block mb-2"
+              class="text-subtitle-2 font-weight-bold text-medium-emphasis d-block mb-2"
               >展覽售價 (NT$)</label
             >
             <v-text-field
               v-model.number="eventPriceForm.price"
               type="number"
               prefix="$"
-              variant="filled"
               flat
               hide-details
-              bg-color="grey-lighten-4"
             ></v-text-field>
           </div>
 
         </v-card-text>
 
-        <v-card-actions class="px-8 py-6 bg-grey-lighten-5">
+        <v-card-actions class="px-8 py-6 bg-surface-light">
           <v-spacer></v-spacer>
           <v-btn variant="text" @click="addDialog = false">取消</v-btn>
           <v-btn

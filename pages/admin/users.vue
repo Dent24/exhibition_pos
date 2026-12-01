@@ -3,12 +3,12 @@
     <v-row align="end" class="mb-6">
       <v-col cols="12" md="">
         <p
-          class="font-weight-black text-black mb-2"
+          class="font-weight-black text-high-emphasis mb-2"
           :class="mobile ? 'text-h5' : 'text-display-medium'"
         >
           使用者管理
         </p>
-        <p class="text-grey-darken-1 mb-0">
+        <p class="text-medium-emphasis mb-0">
           調整角色，或幫忘記密碼的使用者換發復原碼。
         </p>
       </v-col>
@@ -47,7 +47,7 @@
               >你</v-chip
             >
           </div>
-          <div class="text-caption text-grey-darken-1">{{ item.email }}</div>
+          <div class="text-caption text-medium-emphasis">{{ item.email }}</div>
         </template>
         <template #item.is_owner="{ item }">
           <v-switch
@@ -74,7 +74,7 @@
         <template #item.is_admin="{ item }">
           <v-switch
             :model-value="item.is_admin"
-            color="deep-purple"
+            color="secondary"
             density="compact"
             hide-details
             inset
@@ -129,7 +129,7 @@
           {{ codeFor?.nickname }} 的新復原碼
         </v-card-title>
         <v-card-text class="px-6">
-          <p class="text-body-2 text-grey-darken-1 mb-4">
+          <p class="text-body-2 text-medium-emphasis mb-4">
             請把這組復原碼私下交給 {{ codeFor?.email }} 本人。對方到登入頁的「忘記密碼」，
             輸入信箱與這組復原碼即可設定新密碼。舊的復原碼已失效。
           </p>

@@ -3,12 +3,12 @@
     <v-row align="end" class="mb-6 mb-md-10">
       <v-col>
         <p
-          class="font-weight-black text-black mb-2"
+          class="font-weight-black text-high-emphasis mb-2"
           :class="mobile ? 'text-h5' : 'text-display-medium'"
         >
           賣家拆賬
         </p>
-        <p class="text-grey-darken-1 mb-0">
+        <p class="text-medium-emphasis mb-0">
           依商品原價計算各賣家應得金額，供完場後結算付款使用。
         </p>
       </v-col>
@@ -29,7 +29,7 @@
         class="mb-4"
       >
         <!-- 手機版標題 -->
-        <v-expansion-panel-title v-if="mobile" class="bg-primary text-white">
+        <v-expansion-panel-title v-if="mobile" class="bg-primary">
           <div class="w-100 pr-2">
             <div class="d-flex justify-space-between align-center mb-1">
               <span class="font-weight-bold text-truncate">
@@ -38,7 +38,7 @@
               </span>
             </div>
             <div class="d-flex justify-space-between align-center">
-              <v-chip size="x-small" color="white" variant="outlined">
+              <v-chip size="x-small" color="on-primary" variant="outlined">
                 攤位: {{ booth.booth_number }}
               </v-chip>
               <span class="font-weight-bold"
@@ -49,14 +49,14 @@
         </v-expansion-panel-title>
 
         <!-- 桌機版標題 -->
-        <v-expansion-panel-title v-else class="bg-primary text-white">
+        <v-expansion-panel-title v-else class="bg-primary">
           <div class="d-flex justify-space-between w-100 align-center pr-4">
             <div>
               <v-icon icon="mdi-storefront" class="mr-2"></v-icon>
               <strong>{{ booth.exhibition_name }}</strong>
               <v-chip
                 size="x-small"
-                color="white"
+                color="on-primary"
                 variant="outlined"
                 class="ml-2"
               >
@@ -69,7 +69,7 @@
           </div>
         </v-expansion-panel-title>
 
-        <v-expansion-panel-text class="pa-0 bg-grey-lighten-4">
+        <v-expansion-panel-text class="pa-0 bg-surface-light">
           <v-alert
             v-if="booth.sellers.length === 0"
             type="info"
@@ -83,10 +83,10 @@
             v-for="seller in booth.sellers"
             :key="seller.id"
             variant="outlined"
-            class="border-primary bg-white"
+            class="border-primary bg-surface"
             :class="mobile ? 'ma-2' : 'ma-4'"
           >
-            <v-toolbar density="compact" color="blue-lighten-5">
+            <v-toolbar density="compact" color="surface-light">
               <v-icon
                 icon="mdi-account-star"
                 class="ml-4 mr-2"
@@ -129,7 +129,7 @@
                     </div>
                     <div
                       v-if="item.sub_items_text"
-                      class="text-caption text-grey-darken-1"
+                      class="text-caption text-medium-emphasis"
                     >
                       內含：{{ item.sub_items_text }}
                     </div>
@@ -146,7 +146,7 @@
                   </v-chip>
                   <v-chip
                     v-else
-                    color="orange"
+                    color="warning"
                     size="x-small"
                     variant="outlined"
                     class="flex-shrink-0"
@@ -158,7 +158,7 @@
                 <v-divider class="my-2"></v-divider>
 
                 <div class="d-flex align-center justify-space-between">
-                  <span class="text-caption text-grey-darken-1">
+                  <span class="text-caption text-medium-emphasis">
                     原價/件 ${{ item.unit_price }} × {{ item.total_qty }}
                   </span>
                   <span
@@ -210,7 +210,7 @@
                     <div class="font-weight-bold">{{ item.display_name }}</div>
                     <div
                       v-if="item.sub_items_text"
-                      class="text-caption text-grey-darken-1"
+                      class="text-caption text-medium-emphasis"
                     >
                       內含：{{ item.sub_items_text }}
                     </div>
@@ -238,7 +238,7 @@
                 >
                   已付款
                 </v-chip>
-                <v-chip v-else color="orange" size="x-small" variant="outlined">
+                <v-chip v-else color="warning" size="x-small" variant="outlined">
                   待結算
                 </v-chip>
               </template>
@@ -264,7 +264,7 @@
                 >
                   標記已付
                 </v-btn>
-                <span v-else class="text-caption text-grey">
+                <span v-else class="text-caption text-medium-emphasis">
                   <v-icon size="14" class="mr-1">mdi-lock-outline</v-icon>已鎖定
                 </span>
               </template>

@@ -1,14 +1,14 @@
 <template>
   <div class="outer-box">
-    <div class="mb-4 text-center">
-      <h1 class="text-display-small text-indigo-darken-1 mb-2">展場POS系統</h1>
-      <p class="text-title-small text-grey-darken-1">重設密碼</p>
+    <div class="mb-6 text-center">
+      <h1 class="text-h4 font-weight-bold mb-1">展場POS系統</h1>
+      <p class="text-title-small text-medium-emphasis">重設密碼</p>
     </div>
     <v-card class="rounded-lg overflow-hidden">
-      <v-card-title class="text-center py-8 bg-primary elevation-3">
+      <v-card-title class="text-center pt-8 pb-0 text-h5 font-weight-bold">
         忘記密碼
       </v-card-title>
-      <v-card-text class="bg-white px-10 py-6">
+      <v-card-text class="px-8 px-sm-10 py-6">
         <!-- 完成：顯示新的復原碼 -->
         <template v-if="newRecoveryCode">
           <v-alert type="success" variant="tonal" class="mb-4">
@@ -18,7 +18,7 @@
           <v-btn
             :disabled="!codeSaved"
             block
-            class="font-bold rounded-xl text-white"
+            class="font-bold rounded-xl"
             color="primary"
             size="x-large"
             to="/login"
@@ -28,7 +28,7 @@
         </template>
 
         <template v-else>
-          <p class="text-body-2 text-grey-darken-1 mb-6">
+          <p class="text-body-2 text-medium-emphasis mb-6">
             請輸入註冊信箱與「復原碼」來設定新密碼。復原碼於註冊時或會員資料頁產生；
             若從未設定過復原碼，請聯絡管理員協助重設。
           </p>
@@ -41,14 +41,10 @@
                 :rules="emailRules"
                 required
                 autocomplete="username"
-                bg-color="#e5e2e1"
-                class="rounded-b-0"
                 density="comfortable"
                 hide-details="auto"
                 placeholder="example@domain.com"
                 prepend-inner-icon="mdi-account"
-                rounded="t-lg"
-                variant="filled"
               ></v-text-field>
             </div>
             <div class="mb-4">
@@ -58,14 +54,10 @@
                 :rules="codeRules"
                 required
                 autocomplete="off"
-                bg-color="#e5e2e1"
-                class="rounded-b-0"
                 density="comfortable"
                 hide-details="auto"
                 placeholder="XXXX-XXXX-XXXX"
                 prepend-inner-icon="mdi-key-variant"
-                rounded="t-lg"
-                variant="filled"
               ></v-text-field>
             </div>
             <div class="mb-4">
@@ -76,14 +68,10 @@
                 required
                 type="password"
                 autocomplete="new-password"
-                bg-color="#e5e2e1"
-                class="rounded-b-0"
                 density="comfortable"
                 hide-details="auto"
                 placeholder="至少 6 碼"
                 prepend-inner-icon="mdi-lock"
-                rounded="t-lg"
-                variant="filled"
               ></v-text-field>
             </div>
             <div class="mb-6">
@@ -95,14 +83,10 @@
                 type="password"
                 autocomplete="new-password"
                 @keyup.enter="handleReset"
-                bg-color="#e5e2e1"
-                class="rounded-b-0"
                 density="comfortable"
                 hide-details="auto"
                 placeholder="再次輸入新密碼"
                 prepend-inner-icon="mdi-lock-check"
-                rounded="t-lg"
-                variant="filled"
               ></v-text-field>
             </div>
             <v-alert v-if="errorMsg" type="error" variant="tonal" class="my-3">
@@ -113,9 +97,8 @@
               :disabled="!valid"
               :loading="loading"
               block
-              class="font-bold rounded-xl text-white"
+              class="font-bold rounded-xl"
               color="primary"
-              elevation="4"
               size="x-large"
             >
               重設密碼

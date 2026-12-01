@@ -3,12 +3,12 @@
     <v-row align="end" class="mb-6 mb-md-10">
       <v-col cols="12" md="">
         <p
-          class="font-weight-black text-black mb-2"
+          class="font-weight-black text-high-emphasis mb-2"
           :class="mobile ? 'text-h5' : 'text-display-medium'"
         >
           設定參展攤位
         </p>
-        <p class="text-grey-darken-1 mb-0">管理展場平面位置與攤主進駐資訊。</p>
+        <p class="text-medium-emphasis mb-0">管理展場平面位置與攤主進駐資訊。</p>
       </v-col>
       <v-col cols="12" md="auto" class="d-flex ga-2" :class="{ 'flex-column': mobile }">
         <v-btn
@@ -23,7 +23,7 @@
         </v-btn>
         <v-btn
           class="font-weight-bold"
-          color="deep-purple"
+          color="secondary"
           prepend-icon="mdi-truck-delivery-outline"
           :size="mobile ? 'default' : 'large'"
           :block="mobile"
@@ -44,20 +44,20 @@
           <div class="text-display-medium font-weight-black">
             {{ totalExhibitionsCount }}
           </div>
-          <div class="text-title-medium font-weight-bold text-grey-darken-1">
+          <div class="text-title-medium font-weight-bold text-medium-emphasis">
             目前所有活動
           </div>
         </v-card>
       </v-col>
       <v-col cols="12" md="3">
         <v-card class="pa-6 rounded-xl">
-          <v-icon class="mb-4" color="orange-darken-3" size="32">
+          <v-icon class="mb-4" color="warning" size="32">
             mdi-store
           </v-icon>
           <div class="text-display-medium font-weight-black">
             {{ myBoothsCount }}
           </div>
-          <div class="text-title-medium font-weight-bold text-grey-darken-1">
+          <div class="text-title-medium font-weight-bold text-medium-emphasis">
             自有攤位
           </div>
         </v-card>
@@ -65,14 +65,14 @@
       <v-col cols="12" md="6">
         <v-card
           class="pa-6 rounded-xl d-flex align-center justify-space-between h-100"
-          color="grey-darken-4"
+          color="hero"
         >
           <template v-if="featuredExhibition">
             <div>
               <div class="text-display-small font-weight-bold mb-1">
                 {{ featuredExhibition.name }}
               </div>
-              <p class="text-title-medium text-grey-lighten-1 mb-0">
+              <p class="text-title-medium mb-0 opacity-70">
                 {{ featuredExhibition.daysText }} /
                 {{ featuredExhibition.statusText }}
               </p>
@@ -88,7 +88,7 @@
             </v-btn>
           </template>
           <div v-else>
-            <div class="text-display-small font-weight-bold mb-1 text-grey">
+            <div class="text-display-small font-weight-bold mb-1 opacity-70">
               暫無進行中活動
             </div>
           </div>
@@ -127,7 +127,7 @@
             <div class="font-weight-bold text-subtitle-1 text-truncate">
               {{ item.name }}
             </div>
-            <div class="d-flex align-center text-caption text-grey-darken-1">
+            <div class="d-flex align-center text-caption text-medium-emphasis">
               <v-icon class="mr-1" color="primary" size="14"
                 >mdi-map-marker</v-icon
               >
@@ -136,7 +136,7 @@
           </div>
           <template v-if="!item.isEnded">
             <v-btn
-              color="blue-darken-1"
+              color="primary"
               icon="mdi-pencil-outline"
               size="small"
               variant="text"
@@ -150,7 +150,7 @@
               @click="deleteBooth(item.id)"
             ></v-btn>
           </template>
-          <v-chip v-else size="x-small" color="grey-lighten-1" variant="flat"
+          <v-chip v-else size="x-small" color="grey" variant="flat"
             >已鎖定</v-chip
           >
         </div>
@@ -158,12 +158,12 @@
         <v-divider class="my-3"></v-divider>
 
         <div class="d-flex justify-space-between align-center">
-          <div class="text-caption text-grey-darken-1">
+          <div class="text-caption text-medium-emphasis">
             {{ item.dateRange }}
           </div>
           <v-chip
             class="font-weight-bold"
-            :color="item.booth !== '未設定' ? 'success' : 'grey-lighten-4'"
+            :color="item.booth !== '未設定' ? 'success' : 'grey'"
             size="small"
             variant="flat"
           >
@@ -176,7 +176,7 @@
         v-if="exhibitionsTableItems.length === 0 && !loading"
         border
         elevation="0"
-        class="rounded-lg pa-10 text-center text-grey"
+        class="rounded-lg pa-10 text-center text-medium-emphasis"
       >
         目前沒有參展紀錄
       </v-card>
@@ -211,7 +211,7 @@
         <template v-slot:item.booth="{ item }">
           <v-chip
             class="font-weight-bold"
-            :color="item.booth !== '未設定' ? 'success' : 'grey-lighten-4'"
+            :color="item.booth !== '未設定' ? 'success' : 'grey'"
             size="small"
             variant="flat"
           >
@@ -233,7 +233,7 @@
             <template v-if="!item.isEnded">
               <v-btn
                 class="mr-2"
-                color="blue-darken-1"
+                color="primary"
                 icon="mdi-pencil-outline"
                 size="small"
                 variant="text"
@@ -247,14 +247,14 @@
                 @click="deleteBooth(item.id)"
               ></v-btn>
             </template>
-            <v-chip v-else size="x-small" color="grey-lighten-1" variant="flat"
+            <v-chip v-else size="x-small" color="grey" variant="flat"
               >已鎖定</v-chip
             >
           </div>
         </template>
 
         <template v-slot:no-data>
-          <div class="pa-10 text-grey">目前沒有參展紀錄</div>
+          <div class="pa-10 text-medium-emphasis">目前沒有參展紀錄</div>
         </template>
       </v-data-table>
     </v-card>
@@ -266,11 +266,11 @@
       scrollable
       transition="dialog-bottom-transition"
     >
-      <v-card class="rounded-xl overflow-hidden elevation-24">
+      <v-card class="rounded-xl overflow-hidden">
         <div
-          class="px-6 py-5 bg-grey-lighten-5 border-b d-flex justify-space-between align-center"
+          class="px-6 py-5 bg-surface-light border-b d-flex justify-space-between align-center"
         >
-          <div class="font-weight-black text-grey-darken-4">
+          <div class="font-weight-black text-high-emphasis">
             {{
               isEdit
                 ? "修改攤位資訊"
@@ -282,7 +282,7 @@
           <v-btn
             icon="mdi-close"
             variant="text"
-            color="grey-darken-1"
+            color="grey"
             density="comfortable"
             @click="dialog = false"
           ></v-btn>
@@ -291,7 +291,7 @@
         <v-card-text class="pa-8">
           <!-- 展覽攤位：選擇展覽 -->
           <div v-if="!isPermanent" class="mb-6">
-            <label class="font-weight-bold text-grey-darken-2 d-block mb-2">
+            <label class="font-weight-bold text-medium-emphasis d-block mb-2">
               選擇展覽
             </label>
             <v-select
@@ -300,11 +300,8 @@
               item-title="name"
               item-value="id"
               placeholder="請選擇展覽活動"
-              variant="filled"
               flat
               hide-details
-              bg-color="grey-lighten-4"
-              rounded="t-lg"
               :disabled="isEdit"
               :no-data-text="isEdit ? '正在編輯中' : '目前無可選展覽'"
             />
@@ -312,45 +309,39 @@
 
           <!-- 通販攤位：輸入名稱 -->
           <div v-else class="mb-6">
-            <label class="font-weight-bold text-grey-darken-2 d-block mb-2">
+            <label class="font-weight-bold text-medium-emphasis d-block mb-2">
               通販攤位名稱
             </label>
             <v-text-field
               v-model="form.name"
               placeholder="例如：常設通販、線上預購"
-              variant="filled"
               flat
               hide-details
-              bg-color="grey-lighten-4"
-              rounded="t-lg"
             ></v-text-field>
-            <p class="text-caption text-deep-purple mt-2 mb-0">
+            <p class="text-caption text-secondary mt-2 mb-0">
               通販攤位無展覽期效，商品可隨時上架與修改。
             </p>
           </div>
 
           <div class="mb-6">
-            <label class="font-weight-bold text-grey-darken-2 d-block mb-2">
+            <label class="font-weight-bold text-medium-emphasis d-block mb-2">
               攤位編號
             </label>
             <v-text-field
               v-model="form.booth_number"
               placeholder="例如: A01, Hall 4-B2"
-              variant="filled"
               flat
               hide-details
-              bg-color="grey-lighten-4"
-              rounded="t-lg"
             ></v-text-field>
           </div>
         </v-card-text>
 
         <v-divider></v-divider>
-        <v-card-actions class="px-8 py-6 bg-grey-lighten-5">
+        <v-card-actions class="px-8 py-6 bg-surface-light">
           <v-spacer></v-spacer>
           <v-btn
             variant="text"
-            class="font-weight-bold px-6 text-grey-darken-1"
+            class="font-weight-bold px-6 text-medium-emphasis"
             @click="dialog = false"
             :disabled="loading"
           >
@@ -358,7 +349,7 @@
           </v-btn>
           <v-btn
             color="primary"
-            class="font-weight-bold px-8 rounded-lg elevation-2"
+            class="font-weight-bold px-8 rounded-lg"
             height="44"
             variant="flat"
             :disabled="isPermanent ? !form.name.trim() : !form.exhibition_id"

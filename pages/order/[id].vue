@@ -1,5 +1,5 @@
 <template>
-  <v-container class="fill-height bg-grey-lighten-4">
+  <v-container class="fill-height bg-surface-light">
     <v-row justify="center">
       <v-col cols="12" md="6" lg="4">
         <v-card v-if="loading" class="pa-8 rounded-xl text-center border">
@@ -8,7 +8,7 @@
             color="primary"
             class="mb-4"
           ></v-progress-circular>
-          <div class="text-grey">載入訂單中...</div>
+          <div class="text-medium-emphasis">載入訂單中...</div>
         </v-card>
 
         <v-card
@@ -30,7 +30,7 @@
           </v-alert>
 
           <v-card-text>
-            <p class="text-grey-darken-1 mb-6 text-center">
+            <p class="text-medium-emphasis mb-6 text-center">
               請輸入訂單聯絡電話的後三碼。
             </p>
             <v-otp-input
@@ -74,7 +74,7 @@
             </div>
 
             <v-list-item class="px-0">
-              <v-list-item-title class="text-caption text-grey"
+              <v-list-item-title class="text-caption text-medium-emphasis"
                 >訂單編號</v-list-item-title
               >
               <v-list-item-subtitle class="text-body-1 font-weight-bold">
@@ -83,7 +83,7 @@
             </v-list-item>
 
             <v-list-item class="px-0">
-              <v-list-item-title class="text-caption text-grey"
+              <v-list-item-title class="text-caption text-medium-emphasis"
                 >交易時間</v-list-item-title
               >
               <v-list-item-subtitle class="text-body-1">
@@ -105,7 +105,7 @@
                       item.details.product?.name || item.details.bundle?.name
                     }}
                   </div>
-                  <div class="text-caption text-grey">
+                  <div class="text-caption text-medium-emphasis">
                     數量：{{ item.quantity }}
                   </div>
                 </div>

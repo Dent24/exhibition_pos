@@ -8,7 +8,7 @@
   </v-alert>
 
   <div
-    class="d-flex align-center justify-space-between pa-4 mb-4 rounded-lg bg-grey-lighten-4"
+    class="d-flex align-center justify-space-between pa-4 mb-4 rounded-lg bg-surface-light"
   >
     <span class="recovery-code">{{ code }}</span>
     <v-btn

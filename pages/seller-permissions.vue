@@ -3,12 +3,12 @@
     <v-row align="end" class="mb-6 mb-md-10">
       <v-col>
         <p
-          class="font-weight-black text-black mb-2"
+          class="font-weight-black text-high-emphasis mb-2"
           :class="mobile ? 'text-h5' : 'text-display-medium'"
         >
           設定可售攤主
         </p>
-        <p class="text-grey-darken-1 mb-0">授權特定攤主販售您的商品</p>
+        <p class="text-medium-emphasis mb-0">授權特定攤主販售您的商品</p>
       </v-col>
     </v-row>
 
@@ -19,7 +19,7 @@
         class="mb-2 border"
       >
         <!-- 手機版標題 -->
-        <v-expansion-panel-title v-if="mobile" class="bg-grey-lighten-4">
+        <v-expansion-panel-title v-if="mobile" class="bg-surface-light">
           <div class="w-100 pr-2">
             <div class="font-weight-bold text-primary mb-2 text-truncate">
               <v-icon icon="mdi-package-variant" class="mr-1" size="18"></v-icon>
@@ -47,7 +47,7 @@
         </v-expansion-panel-title>
 
         <!-- 桌機版標題 -->
-        <v-expansion-panel-title v-else class="bg-grey-lighten-4">
+        <v-expansion-panel-title v-else class="bg-surface-light">
           <v-row no-gutters align="center">
             <v-col cols="6" class="font-weight-bold text-primary">
               <v-icon icon="mdi-package-variant" class="mr-2"></v-icon>
@@ -81,7 +81,7 @@
           <div v-if="mobile">
             <div
               v-if="product.permissions.length === 0"
-              class="pa-6 text-center text-grey text-body-2"
+              class="pa-6 text-center text-medium-emphasis text-body-2"
             >
               <v-icon
                 icon="mdi-account-off-outline"
@@ -102,7 +102,7 @@
                   {{ item.owner_nickname }}
                 </div>
                 <v-chip
-                  :color="item.enable ? 'success' : 'grey-lighten-1'"
+                  :color="item.enable ? 'success' : 'grey'"
                   :prepend-icon="
                     item.enable ? 'mdi-check-circle' : 'mdi-minus-circle'
                   "
@@ -140,7 +140,7 @@
           >
             <template v-slot:item.enable="{ item }">
               <v-chip
-                :color="item.enable ? 'success' : 'grey-lighten-1'"
+                :color="item.enable ? 'success' : 'grey'"
                 :prepend-icon="
                   item.enable ? 'mdi-check-circle' : 'mdi-minus-circle'
                 "
@@ -168,7 +168,7 @@
             </template>
 
             <template v-slot:no-data>
-              <div class="pa-6 text-center text-grey text-body-2">
+              <div class="pa-6 text-center text-medium-emphasis text-body-2">
                 <v-icon
                   icon="mdi-account-off-outline"
                   class="mb-2"
@@ -187,10 +187,10 @@
       variant="flat"
       class="text-center py-10"
     >
-      <v-icon size="64" color="grey-lighten-1"
+      <v-icon size="64" color="grey"
         >mdi-package-variant-remove</v-icon
       >
-      <div class="mt-4 text-grey">找不到符合條件的商品或授權紀錄</div>
+      <div class="mt-4 text-medium-emphasis">找不到符合條件的商品或授權紀錄</div>
     </v-card>
 
     <v-dialog
@@ -199,15 +199,15 @@
       persistent
       transition="dialog-bottom-transition"
     >
-      <v-card class="rounded-xl overflow-hidden elevation-24">
+      <v-card class="rounded-xl overflow-hidden">
         <div
-          class="px-6 bg-grey-lighten-5 border-b d-flex justify-space-between align-center"
+          class="px-6 bg-surface-light border-b d-flex justify-space-between align-center"
         >
-          <h3 class="font-weight-black text-grey-darken-4">新增授權對象</h3>
+          <h3 class="font-weight-black text-high-emphasis">新增授權對象</h3>
           <v-btn
             icon="mdi-close"
             variant="text"
-            color="grey-darken-1"
+            color="grey"
             @click="addDialog = false"
           ></v-btn>
         </div>

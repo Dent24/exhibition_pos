@@ -1,5 +1,5 @@
 <template>
-  <v-row no-gutters class="fill-height bg-grey-lighten-4">
+  <v-row no-gutters class="fill-height bg-surface-light">
     <v-col cols="8" class="pa-4 overflow-y-auto" style="height: 100vh">
       <v-select
         v-model="selectedBooth"
@@ -42,9 +42,9 @@
             :hover="!item.is_paid && item.computed_inventory > 0"
             :disabled="item.is_paid || item.computed_inventory <= 0"
             :class="{
-              'opacity-60 bg-grey-lighten-3':
+              'opacity-60 bg-surface-light':
                 item.is_paid || item.computed_inventory <= 0,
-              'border-purple-darken-1': item.bundle_id && !item.is_paid, // 組合包特殊邊框
+              'border-secondary': item.bundle_id && !item.is_paid, // 組合包特殊邊框
             }"
             class="pa-4 text-center rounded-lg border-sm d-flex flex-column justify-center"
             style="min-height: 160px"
@@ -52,7 +52,7 @@
             <v-chip
               v-if="item.bundle_id"
               size="x-small"
-              color="purple"
+              color="secondary"
               variant="flat"
               class="position-absolute mt-n2 ml-n2"
               style="top: 10px; left: 10px"
@@ -72,7 +72,7 @@
               <v-chip
                 v-if="item.is_paid"
                 size="x-small"
-                color="blue-darken-2"
+                color="primary"
                 variant="flat"
                 label
               >
@@ -81,7 +81,7 @@
               <v-chip
                 v-else
                 size="x-small"
-                :color="item.computed_inventory > 0 ? 'grey-darken-1' : 'error'"
+                :color="item.computed_inventory > 0 ? 'grey' : 'error'"
                 variant="flat"
                 label
               >
@@ -99,16 +99,16 @@
 
     <v-col
       cols="4"
-      class="bg-white border-s-lg d-flex flex-column"
+      class="bg-surface border-s-lg d-flex flex-column"
       style="height: 100vh"
     >
-      <v-toolbar color="grey-darken-4" title="待結帳清單"></v-toolbar>
+      <v-toolbar color="hero" title="待結帳清單"></v-toolbar>
       <v-list class="flex-grow-1 overflow-y-auto">
         <v-list-item v-for="(c, i) in cart" :key="i">
           <template v-slot:title>
             <span
               :class="
-                c.bundle_id ? 'text-purple-darken-2 font-weight-bold' : ''
+                c.bundle_id ? 'text-secondary font-weight-bold' : ''
               "
             >
               {{ c.display_name }}
@@ -134,7 +134,7 @@
         </v-list-item>
       </v-list>
 
-      <div class="px-6 py-2 bg-white">
+      <div class="px-6 py-2 bg-surface">
         <v-text-field
           v-model="checkoutForm.phone"
           label="客戶電話 (產單編號用)"
@@ -148,7 +148,7 @@
         ></v-text-field>
       </div>
 
-      <div class="pa-6 border-t-lg bg-grey-lighten-5">
+      <div class="pa-6 border-t-lg bg-surface-light">
         <div class="d-flex justify-space-between align-end mb-4">
           <span class="text-h5 font-weight-bold">總金額</span>
           <span class="text-h3 text-success font-weight-black"
@@ -160,7 +160,7 @@
           <v-col cols="6" class="pr-1">
             <v-btn
               block
-              color="blue-darken-2"
+              color="primary"
               height="60"
               @click="handleCheckout('現金')"
               >現金結帳</v-btn
@@ -169,7 +169,7 @@
           <v-col cols="6" class="pl-1">
             <v-btn
               block
-              color="green-darken-1"
+              color="success"
               height="60"
               @click="handleCheckout('Line Pay')"
               >Line Pay</v-btn
@@ -181,9 +181,8 @@
 
     <v-btn
       icon="mdi-home"
-      color="grey-darken-3"
+      color="grey"
       size="large"
-      elevation="8"
       position="fixed"
       location="bottom left"
       class="ma-6"
@@ -207,7 +206,7 @@
 
           <!-- 已同步：顯示 QR Code -->
           <template v-if="orderUrl">
-            <div class="bg-grey-lighten-4 pa-4 rounded-lg d-inline-block">
+            <div class="bg-surface-light pa-4 rounded-lg d-inline-block">
               <qrcode-vue
                 :value="orderUrl"
                 :size="200"
@@ -215,7 +214,7 @@
                 render-as="svg"
               />
             </div>
-            <p class="text-caption text-grey-darken-1 mt-4">
+            <p class="text-caption text-medium-emphasis mt-4">
               請消費者掃描上方 QR Code<br />
               輸入<b>電話後三碼</b>即可查看訂單細節
             </p>
@@ -224,12 +223,12 @@
           <!-- 待同步：顯示提示 -->
           <template v-else>
             <div
-              class="bg-orange-lighten-5 pa-4 rounded-lg d-flex align-center"
+              class="bg-warning-tonal pa-4 rounded-lg d-flex align-center"
             >
-              <v-icon color="orange-darken-2" class="mr-3"
+              <v-icon color="warning" class="mr-3"
                 >mdi-cloud-upload-outline</v-icon
               >
-              <div class="text-caption text-orange-darken-3 text-left">
+              <div class="text-caption text-warning text-left">
                 目前處於離線或高流量模式，<br />
                 交易已本地記錄，網路恢復後將自動同步。
               </div>

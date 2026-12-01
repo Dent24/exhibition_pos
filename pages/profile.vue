@@ -3,12 +3,12 @@
     <v-row align="end" class="mb-6 mb-md-10">
       <v-col>
         <p
-          class="font-weight-black text-black mb-2"
+          class="font-weight-black text-high-emphasis mb-2"
           :class="mobile ? 'text-h5' : 'text-display-medium'"
         >
           會員資料
         </p>
-        <p class="text-grey-darken-1 mb-0">查看您的帳號資訊並調整暱稱與身分。</p>
+        <p class="text-medium-emphasis mb-0">查看您的帳號資訊並調整暱稱與身分。</p>
       </v-col>
     </v-row>
 
@@ -17,14 +17,14 @@
       <v-col cols="12" md="5">
         <v-card class="pa-6 rounded-xl h-100" :loading="mainStore.loading">
           <div class="d-flex align-center mb-6">
-            <v-avatar color="blue-lighten-4" size="64" class="mr-4">
+            <v-avatar color="primary" variant="tonal" size="64" class="mr-4">
               <v-icon color="primary" size="36">mdi-account-circle</v-icon>
             </v-avatar>
             <div>
               <div class="text-h6 font-weight-black">
                 {{ mainStore.profile?.nickname || "—" }}
               </div>
-              <div class="text-body-2 text-grey-darken-1">
+              <div class="text-body-2 text-medium-emphasis">
                 會員編號：{{ mainStore.profile?.id ?? "—" }}
               </div>
             </div>
@@ -33,12 +33,12 @@
           <v-divider class="mb-4" />
 
           <div class="mb-4">
-            <div class="text-caption text-grey-darken-1 mb-1">登入信箱</div>
+            <div class="text-caption text-medium-emphasis mb-1">登入信箱</div>
             <div class="font-weight-medium">{{ user?.email || "—" }}</div>
           </div>
 
           <div>
-            <div class="text-caption text-grey-darken-1 mb-2">目前身分</div>
+            <div class="text-caption text-medium-emphasis mb-2">目前身分</div>
             <div class="d-flex ga-2 flex-wrap">
               <v-chip
                 v-if="mainStore.profile?.is_owner"
@@ -51,7 +51,7 @@
               </v-chip>
               <v-chip
                 v-if="mainStore.profile?.is_seller"
-                color="deep-purple"
+                color="secondary"
                 size="small"
                 variant="flat"
                 prepend-icon="mdi-tag"
@@ -60,7 +60,7 @@
               </v-chip>
               <span
                 v-if="!mainStore.profile?.is_owner && !mainStore.profile?.is_seller"
-                class="text-grey"
+                class="text-medium-emphasis"
               >
                 尚未設定身分
               </span>
@@ -72,25 +72,22 @@
       <!-- 編輯表單 -->
       <v-col cols="12" md="7">
         <v-card class="rounded-xl" :class="mobile ? 'pa-5' : 'pa-8'">
-          <h3 class="font-weight-black text-grey-darken-4 mb-6">編輯資料</h3>
+          <h3 class="font-weight-black text-high-emphasis mb-6">編輯資料</h3>
 
           <div class="mb-6">
-            <label class="font-weight-bold text-grey-darken-2 d-block mb-2">
+            <label class="font-weight-bold text-medium-emphasis d-block mb-2">
               暱稱
             </label>
             <v-text-field
               v-model="form.nickname"
               placeholder="請輸入暱稱"
-              variant="filled"
               flat
               hide-details
-              bg-color="grey-lighten-4"
-              rounded="t-lg"
             ></v-text-field>
           </div>
 
           <div class="mb-2">
-            <label class="font-weight-bold text-grey-darken-2 d-block mb-2">
+            <label class="font-weight-bold text-medium-emphasis d-block mb-2">
               身分設定
             </label>
             <v-switch
@@ -102,7 +99,7 @@
             ></v-switch>
             <v-switch
               v-model="form.is_seller"
-              color="deep-purple"
+              color="secondary"
               label="我是賣家"
               hide-details
               inset
@@ -142,8 +139,8 @@
     <v-row>
       <v-col cols="12">
         <v-card class="rounded-xl" :class="mobile ? 'pa-5' : 'pa-8'">
-          <h3 class="font-weight-black text-grey-darken-4 mb-2">密碼復原碼</h3>
-          <p class="text-body-2 text-grey-darken-1 mb-4">
+          <h3 class="font-weight-black text-high-emphasis mb-2">密碼復原碼</h3>
+          <p class="text-body-2 text-medium-emphasis mb-4">
             忘記密碼時，需要「信箱 + 復原碼」才能自行重設密碼。產生新的復原碼後，舊的會立即失效。
           </p>
 
@@ -179,7 +176,7 @@
               </template>
             </v-alert>
 
-            <label class="font-weight-bold text-grey-darken-2 d-block mb-2">
+            <label class="font-weight-bold text-medium-emphasis d-block mb-2">
               請輸入目前密碼以確認身分
             </label>
             <v-text-field
@@ -187,11 +184,8 @@
               type="password"
               autocomplete="current-password"
               placeholder="目前密碼"
-              variant="filled"
               flat
               hide-details
-              bg-color="grey-lighten-4"
-              rounded="t-lg"
               class="mb-4"
               @keyup.enter="generateRecoveryCode"
             ></v-text-field>
