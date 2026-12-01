@@ -84,7 +84,7 @@ exhibition_pos/
 
 ### 橫切關注點（Cross-cutting）
 
-- **路由守衛**（[middleware/auth.global.ts](middleware/auth.global.ts)）：集中處理「未登入導向 `/login`」與「跨角色以 URL 直接存取時導回 `/`」。公開路由：`/login`、`/register`、`/forgot-password`、`/reset-password`、`/order/:id`。
+- **路由守衛**（[middleware/auth.global.ts](middleware/auth.global.ts)）：集中處理「未登入導向 `/login`」與「跨角色以 URL 直接存取時導回 `/`」。公開路由：`/login`、`/register`、`/forgot-password`（信箱＋復原碼重設密碼）、`/order/:id`。
 - **全域 UI 回饋**（[composables/useUi.ts](composables/useUi.ts) + [components/AppUi.vue](components/AppUi.vue)）：以 `useSnackbar()` / `useConfirm()` 取代原生 `alert()` / `confirm()`，統一 Vuetify 設計語言。
 - **Supabase 400 守衛**（[plugins/supabase-guard.client.ts](plugins/supabase-guard.client.ts)）：包裝 `window.fetch`，資料 / RPC 請求回 400 時自動登出（排除 `/auth/v1/`）。
 - **型別**（[types/database.ts](types/database.ts)）：透過 `useDb()` 提供具型別的 client；可用 `npm run db:types` 由線上資料庫重新產生（需 `supabase login` 或 `SUPABASE_ACCESS_TOKEN`）。

@@ -137,6 +137,93 @@
         </v-card>
       </v-col>
     </v-row>
+
+    <!-- 復原碼（忘記密碼時使用） -->
+    <v-row>
+      <v-col cols="12">
+        <v-card class="rounded-xl" :class="mobile ? 'pa-5' : 'pa-8'">
+          <h3 class="font-weight-black text-grey-darken-4 mb-2">密碼復原碼</h3>
+          <p class="text-body-2 text-grey-darken-1 mb-4">
+            忘記密碼時，需要「信箱 + 復原碼」才能自行重設密碼。產生新的復原碼後，舊的會立即失效。
+          </p>
+
+          <template v-if="newRecoveryCode">
+            <RecoveryCodeCard v-model:saved="codeSaved" :code="newRecoveryCode" />
+            <div class="d-flex justify-end">
+              <v-btn
+                :disabled="!codeSaved"
+                color="primary"
+                class="font-weight-bold px-8 rounded-lg"
+                height="44"
+                variant="flat"
+                @click="newRecoveryCode = null"
+              >
+                完成
+              </v-btn>
+            </div>
+          </template>
+
+          <template v-else>
+            <v-alert
+              v-if="recoveryStatusLoaded"
+              :type="recoveryCreatedAt ? 'success' : 'warning'"
+              variant="tonal"
+              density="comfortable"
+              class="mb-4"
+            >
+              <template v-if="recoveryCreatedAt">
+                已設定復原碼（產生於 {{ formatDateTimeFull(recoveryCreatedAt) }}）
+              </template>
+              <template v-else>
+                尚未設定復原碼，忘記密碼時將無法自行重設，建議立即產生。
+              </template>
+            </v-alert>
+
+            <label class="font-weight-bold text-grey-darken-2 d-block mb-2">
+              請輸入目前密碼以確認身分
+            </label>
+            <v-text-field
+              v-model="currentPassword"
+              type="password"
+              autocomplete="current-password"
+              placeholder="目前密碼"
+              variant="filled"
+              flat
+              hide-details
+              bg-color="grey-lighten-4"
+              rounded="t-lg"
+              class="mb-4"
+              @keyup.enter="generateRecoveryCode"
+            ></v-text-field>
+
+            <v-alert
+              v-if="recoveryError"
+              type="error"
+              variant="tonal"
+              density="comfortable"
+              class="mb-4"
+            >
+              {{ recoveryError }}
+            </v-alert>
+
+            <div class="d-flex justify-end">
+              <v-btn
+                color="primary"
+                class="font-weight-bold px-8 rounded-lg"
+                height="44"
+                variant="flat"
+                prepend-icon="mdi-key-variant"
+                :disabled="!currentPassword"
+                :loading="generating"
+                @click="generateRecoveryCode"
+              >
+                {{ recoveryCreatedAt ? "重新產生復原碼" : "產生復原碼" }}
+              </v-btn>
+            </div>
+          </template>
+        </v-card>
+      </v-col>
+    </v-row>
   </v-container>
 </template>
 
@@ -213,10 +300,67 @@ const save = async () => {
   }
 };
 
+// ---------- 復原碼 ----------
+const confirm = useConfirm();
+const recoveryCreatedAt = ref<string | null>(null);
+const recoveryStatusLoaded = ref(false);
+const currentPassword = ref("");
+const generating = ref(false);
+const recoveryError = ref("");
+const newRecoveryCode = ref<string | null>(null);
+const codeSaved = ref(false);
+
+const loadRecoveryStatus = async () => {
+  const { data, error } = await supabase.rpc("get_recovery_code_status");
+  if (!error) {
+    recoveryCreatedAt.value = (data as string | null) ?? null;
+    recoveryStatusLoaded.value = true;
+  }
+};
+
+const generateRecoveryCode = async () => {
+  if (!currentPassword.value || generating.value) return;
+  recoveryError.value = "";
+
+  if (recoveryCreatedAt.value) {
+    const ok = await confirm.confirm({
+      title: "重新產生復原碼",
+      message: "產生新的復原碼後，舊的復原碼會立即失效。確定要繼續嗎？",
+      confirmText: "產生",
+    });
+    if (!ok) return;
+  }
+
+  generating.value = true;
+  try {
+    const { data, error } = await supabase.rpc("generate_recovery_code", {
+      p_current_password: currentPassword.value,
+    });
+    if (error) throw error;
+
+    const result = data as { ok: boolean; reason?: string; recovery_code?: string } | null;
+    if (!result?.ok || !result.recovery_code) {
+      recoveryError.value =
+        result?.reason === "wrong_password" ? "目前密碼不正確。" : "產生失敗，請稍後再試。";
+      return;
+    }
+
+    currentPassword.value = "";
+    codeSaved.value = false;
+    newRecoveryCode.value = result.recovery_code;
+    await loadRecoveryStatus();
+  } catch {
+    recoveryError.value = "產生失敗，請稍後再試。";
+  } finally {
+    generating.value = false;
+  }
+};
+
 onMounted(async () => {
   // profile 可能尚未載入（重新整理時），確保有資料
   if (!mainStore.profile) await mainStore.fetchProfile();
   syncFromProfile();
+  loadRecoveryStatus();
 });
 
 // profile 載入完成後同步表單

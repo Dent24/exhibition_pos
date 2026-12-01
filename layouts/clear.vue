@@ -21,6 +21,7 @@ watch(
       if (
         router.currentRoute.value.path !== "/login" &&
         router.currentRoute.value.path !== "/register" &&
+        router.currentRoute.value.path !== "/forgot-password" &&
         router.currentRoute.value.name !== "order-id"
       ) {
         router.push("/login");

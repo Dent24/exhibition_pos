@@ -393,6 +393,18 @@ export interface Database {
         Args: { t_token: string; t_last_three: string };
         Returns: Json;
       };
+      generate_recovery_code: {
+        Args: { p_current_password: string };
+        Returns: Json;
+      };
+      get_recovery_code_status: {
+        Args: Record<string, never>;
+        Returns: string | null;
+      };
+      reset_password_with_recovery_code: {
+        Args: { p_email: string; p_recovery_code: string; p_new_password: string };
+        Returns: Json;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

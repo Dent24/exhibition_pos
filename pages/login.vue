@@ -61,7 +61,7 @@
             登入
           </v-btn>
         </v-form>
-        <div class="mt-8">
+        <div class="mt-8 d-flex justify-space-between flex-wrap">
           <v-btn
             append-icon="mdi-arrow-right"
             class="font-semibold text-sm lowercase"
@@ -70,6 +70,14 @@
             to="/register"
           >
             立即註冊帳號
+          </v-btn>
+          <v-btn
+            class="font-semibold text-sm lowercase"
+            color="grey-darken-1"
+            variant="text"
+            to="/forgot-password"
+          >
+            忘記密碼？
           </v-btn>
         </div>
       </v-card-text>

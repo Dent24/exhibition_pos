@@ -6,7 +6,6 @@ const PUBLIC_PATHS = [
   "/login",
   "/register",
   "/forgot-password",
-  "/reset-password",
 ];
 
 // 攤主專屬路由
