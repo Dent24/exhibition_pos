@@ -136,6 +136,14 @@
           </div>
           <template v-if="!item.isEnded">
             <v-btn
+              color="secondary"
+              icon="mdi-link-variant"
+              size="small"
+              variant="text"
+              title="POS 結帳連結"
+              @click="openShareLinks(item)"
+            ></v-btn>
+            <v-btn
               color="primary"
               icon="mdi-pencil-outline"
               size="small"
@@ -231,6 +239,15 @@
         <template v-slot:item.actions="{ item }">
           <div class="d-flex justify-end">
             <template v-if="!item.isEnded">
+              <v-btn
+                class="mr-2"
+                color="secondary"
+                icon="mdi-link-variant"
+                size="small"
+                variant="text"
+                title="POS 結帳連結"
+                @click="openShareLinks(item)"
+              ></v-btn>
               <v-btn
                 class="mr-2"
                 color="primary"
@@ -372,6 +389,13 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <PosShareLinkDialog
+      v-model="shareDialog"
+      :booth-id="shareTarget?.id ?? null"
+      :booth-name="shareTarget?.name ?? ''"
+      :start-date="shareTarget?.startDate ?? null"
+    />
   </v-container>
 </template>
 
@@ -424,6 +448,18 @@ const headers: ReadonlyArray<{
 const loading = ref(false);
 const booths = ref<BoothWithExhibition[]>([]);
 const allExhibitions = ref<Exhibition[]>([]);
+
+// POS 一日結帳連結
+const shareDialog = ref(false);
+const shareTarget = ref<{ id: number; name: string; startDate: string | null } | null>(null);
+const openShareLinks = (item: { id: number; name: string | null; raw: BoothWithExhibition }) => {
+  shareTarget.value = {
+    id: item.id,
+    name: item.name ?? "",
+    startDate: item.raw.exhibitions?.start_date ?? null,
+  };
+  shareDialog.value = true;
+};
 
 // Dialog 控制
 const dialog = ref(false);
@@ -548,7 +584,7 @@ const exhibitionsTableItems = computed(() => {
       booth: item.booth_number || "未設定",
       location: isPermanentBooth ? "—（通販）" : item.exhibitions!.location,
       // 根據類型/是否結束動態給予圖示與顏色
-      color: isPermanentBooth ? "deep-purple" : isEnded ? "grey" : "primary",
+      color: isPermanentBooth ? "secondary" : isEnded ? "grey" : "primary",
       icon: isPermanentBooth
         ? "mdi-truck-delivery-outline"
         : isEnded

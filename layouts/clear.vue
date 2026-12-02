@@ -3,7 +3,7 @@
     <v-layout>
       <v-main class="bg-background">
         <div
-          v-if="isPublicPath(route.path)"
+          v-if="isPublicPath(route.path) && !route.path.startsWith('/pos/')"
           class="position-absolute"
           style="top: 12px; right: 12px; z-index: 5"
         >

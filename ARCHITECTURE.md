@@ -133,7 +133,8 @@ exhibition_pos/
 | `/booth-products` | [booth-products.vue](pages/booth-products.vue) | 設定攤位展示的商品 / 組合包與展售價。 |
 | `/sales-report` | [sales-report.vue](pages/sales-report.vue) | 攤位訂單明細與總收入；支援補開單（`pos_checkout_v3`）與退貨還庫存（`delete_sale_and_restock`）。 |
 | `/settlement-report` | [settlement-report.vue](pages/settlement-report.vue) | 賣家拆賬，依**原價**計算各賣家應得金額。 |
-| `/pos` → `/pos/desktop` 或 `/pos/mobile` | [pos/](pages/pos/) | 現場結帳系統，依螢幕寬度（< 600px）自動分流。 |
+| `/pos` → `/pos/desktop` 或 `/pos/mobile` | [pos/](pages/pos/) | 現場結帳系統，依螢幕寬度（< 600px）自動分流。畫面實作在 [PosDesktop.vue](components/PosDesktop.vue)／[PosMobile.vue](components/PosMobile.vue)。 |
+| `/pos/link/:token`（公開） | [pos/link/[token].vue](pages/pos/link/[token].vue) | 一日結帳連結：免登入開啟指定攤位的 POS（同一組元件，`linkToken` 模式：攤位固定、隱藏回首頁）。攤主在「設定參展攤位」用 [PosShareLinkDialog.vue](components/PosShareLinkDialog.vue) 產生／撤銷。 |
 
 ### 賣家管理區（`is_seller`）
 
@@ -210,7 +211,8 @@ POS 系統最關鍵的設計是**離線優先（offline-first）的結帳佇列*
 | `Sales_Records` | `detail_id`、`quantity`、`method`、`order_id` | 銷售紀錄 |
 | `Product_Bundles` | `booth_id`、`name`、`is_active` | 組合包 |
 | `Bundle_Items` | `bundle_id`、`product_id` | 組合包內含商品 |
-| `Orders` | `order_number`(`攤位ID-日期時間-訂單ID`)、`booth_id`、`created_at`、`phone`、`method`、`order_token`(uuid) | 交易訂單；只有該攤位攤主可讀，顧客透過 RPC 查詢 |
+| `Orders` | `order_number`(`攤位ID-日期時間-訂單ID`)、`booth_id`、`created_at`、`phone`、`method`、`order_token`(uuid)、`pos_share_link_id`（透過連結結帳時） | 交易訂單；只有該攤位攤主可讀，顧客透過 RPC 查詢 |
+| `Pos_Share_Links` | `booth_id`、`token`、`valid_date`、`label`、`revoked_at` | POS 一日結帳連結；前端不可直接讀寫，只能透過 RPC |
 | `User_Recovery_Codes` | `user_id`(auth.users)、`code_hash`(bcrypt)、`failed_attempts`、`locked_until` | 密碼復原碼；RLS 開啟且不開放任何角色直接存取，只能透過 RPC |
 
 ### 使用到的 RPC（資料庫函式）
@@ -226,6 +228,8 @@ POS 系統最關鍵的設計是**離線優先（offline-first）的結帳佇列*
 | `is_admin` | 目前登入者是否為管理員 | [stores/main.ts](stores/main.ts) |
 | `admin_list_users` / `admin_update_user_roles` / `admin_issue_recovery_code` | 管理員：使用者列表、調整角色、換發復原碼（非管理員回 PT403） | [admin/users.vue](pages/admin/users.vue) |
 | `admin_save_exhibition` / `admin_delete_exhibition` | 管理員：新增修改、刪除展覽 | [admin/exhibitions.vue](pages/admin/exhibitions.vue) |
+| `create_pos_share_link` / `list_pos_share_links` / `revoke_pos_share_link` | 攤主：產生、列出、撤銷 POS 一日結帳連結 | [PosShareLinkDialog.vue](components/PosShareLinkDialog.vue) |
+| `pos_link_session` / `pos_link_checkout` | 連結（anon）：驗證權杖當天有效後，取得攤位商品／結帳；與 `pos_checkout_v3` 共用內部 `_pos_checkout_core` | [usePosSystem.ts](composables/usePosSystem.ts) |
 
 ---
 

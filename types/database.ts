@@ -419,7 +419,6 @@ export interface Database {
           is_owner: boolean;
           is_seller: boolean;
           is_admin: boolean;
-          is_admin: boolean;
           created_at: string | null;
           last_sign_in_at: string | null;
           recovery_code_at: string | null;
@@ -453,6 +452,44 @@ export interface Database {
       admin_delete_exhibition: {
         Args: { p_id: number };
         Returns: undefined;
+      };
+      create_pos_share_link: {
+        Args: { p_booth_id: number; p_valid_date: string; p_label: string | null };
+        Returns: Json;
+      };
+      list_pos_share_links: {
+        Args: { p_booth_id: number };
+        Returns: {
+          id: number;
+          token: string;
+          valid_date: string;
+          label: string | null;
+          created_at: string;
+          revoked_at: string | null;
+          is_active: boolean;
+          order_count: number;
+        }[];
+      };
+      revoke_pos_share_link: {
+        Args: { p_link_id: number };
+        Returns: undefined;
+      };
+      pos_link_session: {
+        Args: { p_token: string };
+        Returns: Json;
+      };
+      pos_link_checkout: {
+        Args: {
+          p_token: string;
+          p_items: Json;
+          p_method: string;
+          p_phone: string;
+        };
+        Returns: {
+          r_order_id: number;
+          r_order_token: string;
+          r_order_number: string;
+        }[];
       };
     };
     Enums: Record<string, never>;

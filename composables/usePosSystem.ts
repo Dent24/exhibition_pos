@@ -5,6 +5,8 @@ export interface QueuedCheckout {
   method: string
   phone: string
   queuedAt: number
+  /** 透過一日結帳連結建立的交易：上傳時改用 pos_link_checkout */
+  linkToken?: string
 }
 
 /** 被伺服器拒絕、無法自動重送的結帳 */
@@ -58,7 +60,15 @@ const loadFromStorage = <T>(key: string): T[] => {
 
 // ANONYMOUS_PHONE / QUEUE_STORAGE_KEY / REJECTED_QUEUE_STORAGE_KEY 見 utils/constants.ts（Nuxt 自動 import）
 
-export const usePosSystem = () => {
+/** 一日結帳連結的資訊（pos_link_session 回傳） */
+export interface PosLinkInfo {
+  boothName: string
+  validDate: string
+}
+
+export const usePosSystem = (options: { linkToken?: string } = {}) => {
+  const linkToken = options.linkToken || undefined;
+  const isLinkMode = !!linkToken;
   const supabase = useDb();
   const userStore = useMainStore();
   const snackbar = useSnackbar();
@@ -78,6 +88,10 @@ export const usePosSystem = () => {
   const pendingCount = computed(() => checkoutQueue.value.length);
 
   const rejectedCheckouts = ref<RejectedCheckout[]>([]);
+
+  // 連結模式：攤位資訊與連結失效訊息
+  const linkInfo = ref<PosLinkInfo | null>(null);
+  const linkError = ref<string | null>(null);
 
   const saveQueue = () => {
     localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(checkoutQueue.value));
@@ -111,7 +125,41 @@ export const usePosSystem = () => {
     cart.value.reduce((s, c) => s + c.event_price * c.quantity, 0)
   );
 
+  const toPosProducts = (rows: RawPosProduct[]): PosProduct[] =>
+    rows.map((item) => ({
+      ...item,
+      computed_inventory: getInventory(item),
+      display_name: getDisplayName(item),
+    }));
+
+  // 連結模式：攤位與商品都由 pos_link_session 取得（免登入，伺服器端驗證連結）
+  const fetchLinkSession = async () => {
+    loading.value = true;
+    try {
+      const { data, error } = await supabase.rpc('pos_link_session', { p_token: linkToken! });
+      if (error) {
+        linkError.value =
+          error.code === 'PT403' ? error.message : '無法載入結帳資料，請檢查網路後重新整理。';
+        return;
+      }
+      const session = data as {
+        booth_id: number
+        booth_name: string
+        valid_date: string
+        products: RawPosProduct[]
+      };
+      linkError.value = null;
+      linkInfo.value = { boothName: session.booth_name, validDate: session.valid_date };
+      booths.value = [{ id: session.booth_id, exhibition_name: session.booth_name }];
+      selectedBooth.value = session.booth_id;
+      products.value = toPosProducts(session.products ?? []);
+    } finally {
+      loading.value = false;
+    }
+  };
+
   const fetchProducts = async () => {
+    if (isLinkMode) return fetchLinkSession();
     if (!selectedBooth.value) {
       products.value = [];
       return;
@@ -156,6 +204,7 @@ export const usePosSystem = () => {
   };
 
   const init = async () => {
+    if (isLinkMode) return fetchLinkSession();
     if (!userStore.profile?.id) return;
 
     const { data, error } = await supabase
@@ -175,7 +224,8 @@ export const usePosSystem = () => {
     }
   };
 
-  watch(selectedBooth, fetchProducts);
+  // 連結模式固定單一攤位，不需要切換攤位時重新載入
+  if (!isLinkMode) watch(selectedBooth, fetchProducts);
 
   const addToCart = (item: PosProduct) => {
     if (item.is_paid) return snackbar.warning('此項目已結清！');
@@ -204,12 +254,21 @@ export const usePosSystem = () => {
     const item = checkoutQueue.value[0];
 
     try {
-      const { data, error } = await supabase.rpc('pos_checkout_v3', {
-        p_booth_id: item.boothId,
-        p_items: item.items.map(({ detail_id, quantity }) => ({ detail_id, quantity })),
-        p_method: item.method,
-        p_phone: item.phone,
-      });
+      const pItems = item.items.map(({ detail_id, quantity }) => ({ detail_id, quantity }));
+      // 連結建立的交易用連結權杖上傳；攤主自己的交易用登入身分上傳
+      const { data, error } = item.linkToken
+        ? await supabase.rpc('pos_link_checkout', {
+            p_token: item.linkToken,
+            p_items: pItems,
+            p_method: item.method,
+            p_phone: item.phone,
+          })
+        : await supabase.rpc('pos_checkout_v3', {
+            p_booth_id: item.boothId,
+            p_items: pItems,
+            p_method: item.method,
+            p_phone: item.phone,
+          });
 
       if (error) {
         if (!PERMANENT_ERROR_CODES.has(error.code)) throw error;
@@ -264,6 +323,7 @@ export const usePosSystem = () => {
       method: paymentMethod,
       phone,
       queuedAt: Date.now(),
+      linkToken,
     };
 
     // 立即扣除本地庫存，讓下一筆結帳看到正確庫存
@@ -321,5 +381,6 @@ export const usePosSystem = () => {
     addToCart, checkout, clearCart, loading, fetchProducts, getInventory, getDisplayName, checkoutForm,
     checkoutQueue, isSyncing, pendingCount,
     rejectedCheckouts, dismissRejected,
+    isLinkMode, linkInfo, linkError,
   };
 };

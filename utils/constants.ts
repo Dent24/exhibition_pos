@@ -15,6 +15,8 @@ export const REJECTED_QUEUE_STORAGE_KEY = "pos-checkout-rejected";
 /** 免登入的公開路由（路由守衛與 clear layout 共用） */
 export const PUBLIC_PATHS = ["/login", "/register", "/forgot-password"];
 
-/** 是否為公開頁面（含顧客訂單查詢頁 /order/:id） */
+/** 是否為公開頁面（含顧客訂單查詢頁 /order/:id、一日結帳連結 /pos/link/:token） */
 export const isPublicPath = (path: string): boolean =>
-  PUBLIC_PATHS.includes(path) || path.startsWith("/order/");
+  PUBLIC_PATHS.includes(path) ||
+  path.startsWith("/order/") ||
+  path.startsWith("/pos/link/");

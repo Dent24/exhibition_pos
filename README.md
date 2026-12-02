@@ -59,6 +59,15 @@
 - 顧客可掃結帳後的 QR Code，輸入手機後三碼查看訂單。
 - 退貨請到「攤位銷售紀錄」刪除該筆紀錄，庫存會自動補回；漏登的單也可在同一頁用「手動新增銷售」補登。
 
+### POS 結帳連結（給幫忙顧攤的人）
+
+- 「設定參展攤位」每個攤位右側的連結圖示可以產生 **POS 結帳連結**，對方不用登入，用連結或掃 QR Code 就能開啟這個攤位的 POS 結帳。
+- **連結只在指定日期當天有效**（台北時間 00:00～23:59），多天的展覽請每天各產生一個。可加上備註（例如收銀人員名字）方便辨識。
+- 持有連結的人**只能看商品、結帳**，看不到銷售紀錄、不能退貨，也不能切換到其他攤位。
+- 連結外流或人員更換時，到同一個視窗按「撤銷」，連結立即失效。
+- ⚠️ 用連結離線結帳時，請在**當天**網路恢復、確認「待同步」歸零。連結過期或被撤銷後，還沒上傳的交易會被拒絕，出現在紅色提示中，需要攤主手動補登。
+- 透過連結建立的訂單會記錄是哪個連結（`Orders.pos_share_link_id`），連結清單會顯示每個連結的結帳筆數。
+
 ### 拆賬
 
 - 「賣家拆賬」報表以商品的**原價**計算各賣家應得金額，不是用展售價。
@@ -92,6 +101,7 @@
    | 4 | [`supabase/migrations/005_account_security.sql`](supabase/migrations/005_account_security.sql) | 復原碼與帳號權限 |
    | 5 | [`supabase/migrations/006_sales_security.sql`](supabase/migrations/006_sales_security.sql) | 結帳／退貨權限、訂單不公開、移除舊函式 |
    | 6 | [`supabase/migrations/007_admin.sql`](supabase/migrations/007_admin.sql) | 管理員角色與管理功能 |
+   | 7 | [`supabase/migrations/008_pos_share_links.sql`](supabase/migrations/008_pos_share_links.sql) | POS 一日結帳連結 |
 
    > `004` 已併入 `001`，全新架設不需要另外執行。
    > `001`～`003` 只適用於**全新空白資料庫**，不要對已有資料的正式庫執行。
@@ -216,7 +226,7 @@ npm run dev
 
 ## 5. 資料庫異動流程
 
-1. 在 `supabase/migrations/` 新增檔案，編號接續最後一號（目前為 `007`），例如 `008_xxx.sql`。
+1. 在 `supabase/migrations/` 新增檔案，編號接續最後一號（目前為 `008`），例如 `009_xxx.sql`。
    函式要回報錯誤時，用 `RAISE ... USING ERRCODE = 'PT403'`（權限）／`'PT422'`（資料錯誤）／`'PT404'`（找不到），**不要用一般錯誤碼**：一般錯誤會變成 HTTP 400，觸發前端自動登出。
 2. 寫法要能對**已有資料的正式庫**安全執行，並且最好可以重複執行，例如用 `CREATE OR REPLACE`、`DROP POLICY IF EXISTS`、`IF NOT EXISTS`。
 3. 到 Supabase **SQL Editor** 貼上執行，確認沒有錯誤或警告訊息。
@@ -263,5 +273,6 @@ Supabase 的 **Confirm email** 沒有關閉，請照 2.2 第 3 步關閉。已�
 | `Product_Bundles`、`Bundle_Items` | 組合包與其內含商品 |
 | `Orders` | 訂單（訂單編號、付款方式、電話、查詢用 token） |
 | `Sales_Records` | 每筆訂單的品項與數量 |
+| `Pos_Share_Links` | POS 一日結帳連結（由攤主在「設定參展攤位」產生） |
 
 完整欄位見 [`supabase/migrations/001_schema.sql`](supabase/migrations/001_schema.sql)。
