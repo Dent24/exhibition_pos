@@ -1,0 +1,1 @@
+import{_ as t}from"./BDWrMlw1.js";import{d as e,z as s,J as p,A as r}from"./BWMczapo.js";import"./BvYkbUAA.js";import"./DWIiYOhV.js";import"./DS__bgTP.js";import"./BUaSnYY3.js";const k=e({__name:"desktop",setup(a){return s({title:"POS系統"}),(m,n)=>{const o=t;return r(),p(o)}}});export{k as default};

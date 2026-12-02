@@ -1,0 +1,1 @@
+import{_ as t}from"./BKDmIb68.js";import{d as e,z as r,J as m,A as p}from"./BWMczapo.js";import"./BvYkbUAA.js";import"./DWIiYOhV.js";import"./DS__bgTP.js";import"./uVrnw4Lc.js";import"./BUaSnYY3.js";const b=e({__name:"mobile",setup(s){return r({title:"POS系統"}),(a,i)=>{const o=t;return p(),m(o)}}});export{b as default};
