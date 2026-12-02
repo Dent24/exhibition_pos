@@ -304,7 +304,18 @@
               hide-details
               :disabled="isEdit"
               :no-data-text="isEdit ? '正在編輯中' : '目前無可選展覽'"
-            />
+            >
+              <!-- 選項：左側展覽名稱、右側展覽日期 -->
+              <template #item="{ props: itemProps, item }">
+                <v-list-item v-bind="itemProps">
+                  <template #append>
+                    <span class="text-body-2 text-medium-emphasis ml-4">
+                      {{ formatExhibitionPeriod(item) }}
+                    </span>
+                  </template>
+                </v-list-item>
+              </template>
+            </v-select>
           </div>
 
           <!-- 通販攤位：輸入名稱 -->
@@ -429,6 +440,13 @@ const form = ref({
 
 // 目前 Dialog 是否為通販模式
 const isPermanent = computed(() => form.value.booth_type === "permanent");
+
+/** 下拉選項右側的日期：單日顯示一個日期，多日顯示「開始 ~ 結束」 */
+const formatExhibitionPeriod = (e: Exhibition): string => {
+  const start = formatDate(e.start_date);
+  const end = formatDate(e.end_date);
+  return start === end ? start : `${start} ~ ${end}`;
+};
 
 // 計算出尚未參加過的展覽清單
 const availableExhibitions = computed(() => {
