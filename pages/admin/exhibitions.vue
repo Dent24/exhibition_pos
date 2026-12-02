@@ -48,7 +48,10 @@
           >
         </template>
         <template #item.period="{ item }">
-          {{ formatDate(item.start_date) }} ~ {{ formatDate(item.end_date) }}
+          <div class="font-weight-medium">{{ dayCount(item) }}天</div>
+          <div class="text-caption text-medium-emphasis">
+            {{ formatDate(item.start_date) }} ~ {{ formatDate(item.end_date) }}
+          </div>
         </template>
         <template #item.status="{ item }">
           <v-chip
@@ -62,10 +65,18 @@
         <template #item.actions="{ item }">
           <div class="d-flex ga-1 justify-end">
             <v-btn
+              icon="mdi-content-copy"
+              size="small"
+              variant="text"
+              title="複製為新展覽"
+              @click="openDialog(item, true)"
+            />
+            <v-btn
               icon="mdi-pencil-outline"
               size="small"
               variant="text"
               color="primary"
+              title="修改"
               @click="openDialog(item)"
             />
             <v-btn
@@ -239,8 +250,18 @@ const endAfterStart = (v: string) =>
 const validUrl = (v: string) =>
   !v || /^https?:\/\/\S+$/.test(v.trim()) || "請輸入 http(s):// 開頭的網址";
 
-const openDialog = (item?: Exhibition) => {
-  editing.value.id = item?.id ?? null;
+/** 展覽總天數（含首尾兩天，以本地日期計算） */
+const dayCount = (item: Exhibition): number => {
+  const start = toDateInput(item.start_date);
+  const end = toDateInput(item.end_date);
+  if (!start || !end) return 0;
+  const ms = Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`);
+  return Math.max(1, Math.round(ms / 86_400_000) + 1);
+};
+
+/** asCopy：帶入該展覽的資料，但存成一筆新展覽 */
+const openDialog = (item?: Exhibition, asCopy = false) => {
+  editing.value.id = asCopy ? null : item?.id ?? null;
   editing.value.name = item?.name ?? "";
   editing.value.start = toDateInput(item?.start_date);
   editing.value.end = toDateInput(item?.end_date);

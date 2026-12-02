@@ -57,7 +57,8 @@
       :permanent="!mobile"
       :temporary="mobile"
     >
-      <v-list v-model:opened="open" nav>
+      <!-- multiple：點選項目時不收合其他分類（預設 list 會只留目前分類） -->
+      <v-list v-model:opened="open" open-strategy="multiple" nav>
         <v-list-group value="Owner" v-if="mainStore.profile?.is_owner">
           <template v-slot:activator="{ props }">
             <v-list-item v-bind="props" title="攤主管理區"></v-list-item>
